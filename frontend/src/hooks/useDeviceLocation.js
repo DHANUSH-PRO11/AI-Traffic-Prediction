@@ -1,28 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-/**
- * Standard device geolocation options:
- * - enableHighAccuracy: true (use GPS hardware when available)
- * - timeout: 15000 (15s timeout to give GPS/Wi-Fi positioning adequate time on PC/mobile)
- * - maximumAge: 10000 (allow recent 10s fix to reduce hardware lock delays)
- */
 const GEOLOCATION_OPTIONS = {
   enableHighAccuracy: true,
   timeout: 15000,
   maximumAge: 10000
 };
 
-// Fallback options for when GPS hardware is unavailable or times out
 const FALLBACK_GEOLOCATION_OPTIONS = {
   enableHighAccuracy: false,
   timeout: 12000,
   maximumAge: 30000
 };
 
-/**
- * Custom React hook for real-time device-based current location detection and continuous tracking.
- * Strictly relies on the browser's native navigator.geolocation API without any hardcoded coordinates.
- */
 export function useDeviceLocation(autoStartTracking = false) {
   const [locationState, setLocationState] = useState({
     latitude: null,
@@ -42,31 +31,28 @@ export function useDeviceLocation(autoStartTracking = false) {
   const watchIdRef = useRef(null);
   const hasExistingPosition = useRef(false);
 
-  // Map standard GeolocationPositionError to specified user-friendly error messages
   const formatGeolocationError = useCallback((geoError) => {
     if (!geoError) return 'An unknown location error occurred.';
     const code = geoError.code;
 
     switch (code) {
-      case 1: // PERMISSION_DENIED
+      case 1:
         return 'Location permission was denied. Please enable location access in your browser/device settings.';
-      case 2: // POSITION_UNAVAILABLE
+      case 2:
         return 'Unable to determine your current location. Please check GPS/location services.';
-      case 3: // TIMEOUT
+      case 3:
         return 'Location request timed out. Please try again.';
       default:
         return geoError.message || 'Unable to retrieve your current location.';
     }
   }, []);
 
-  // Update location state and output standardized debug log
   const handlePositionSuccess = useCallback((position) => {
     if (!position || !position.coords) return;
 
     const { latitude, longitude, accuracy, heading, speed } = position.coords;
     const timestamp = position.timestamp || Date.now();
 
-    // Required Debug Logging format
     console.log(
       `[LOCATION]\n` +
       `Latitude: ${latitude}\n` +
@@ -90,9 +76,7 @@ export function useDeviceLocation(autoStartTracking = false) {
     setPermissionState('granted');
   }, []);
 
-  // Handle position errors
   const handlePositionError = useCallback((geoError) => {
-    // If it's a momentary timeout during continuous tracking and we already have a fix, don't disrupt the user
     if (geoError?.code === 3 && hasExistingPosition.current) {
       console.warn('[LOCATION] Continuous GPS tick timed out; retaining current location fix.');
       return;
@@ -107,7 +91,6 @@ export function useDeviceLocation(autoStartTracking = false) {
     }
   }, [formatGeolocationError]);
 
-  // Stop continuous location tracking and release watch handle
   const stopTracking = useCallback(() => {
     if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.clearWatch(watchIdRef.current);
@@ -117,7 +100,6 @@ export function useDeviceLocation(autoStartTracking = false) {
     }
   }, []);
 
-  // Start continuous location tracking via watchPosition
   const startTracking = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       const unsupportedMsg = 'Your browser does not support location services.';
@@ -127,7 +109,6 @@ export function useDeviceLocation(autoStartTracking = false) {
       return;
     }
 
-    // Clear any existing watch first
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
     }
@@ -147,7 +128,6 @@ export function useDeviceLocation(autoStartTracking = false) {
     }
   }, [handlePositionSuccess, handlePositionError]);
 
-  // Trigger one-time location fetch with automatic fallback if high accuracy times out
   const getCurrentLocation = useCallback(() => {
     return new Promise((resolve, reject) => {
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -162,7 +142,6 @@ export function useDeviceLocation(autoStartTracking = false) {
       setLoading(true);
       setError(null);
 
-      // Attempt high accuracy first
       navigator.geolocation.getCurrentPosition(
         (position) => {
           setLoading(false);
@@ -171,7 +150,6 @@ export function useDeviceLocation(autoStartTracking = false) {
           resolve(position.coords);
         },
         (geoError) => {
-          // If high accuracy timed out or was unavailable, try fallback with network/Wi-Fi positioning
           if (geoError.code === 2 || geoError.code === 3) {
             console.log('[LOCATION] High-accuracy GPS timed out or unavailable, attempting standard network positioning...');
             navigator.geolocation.getCurrentPosition(
@@ -199,7 +177,6 @@ export function useDeviceLocation(autoStartTracking = false) {
     });
   }, [handlePositionSuccess, handlePositionError, startTracking]);
 
-  // Inspect navigator.permissions if supported by browser
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: 'geolocation' })
@@ -210,19 +187,16 @@ export function useDeviceLocation(autoStartTracking = false) {
           };
         })
         .catch(() => {
-          // Non-critical if permissions API fails
         });
     }
   }, []);
 
-  // Auto-start tracking if requested
   useEffect(() => {
     if (autoStartTracking) {
       startTracking();
     }
   }, [autoStartTracking, startTracking]);
 
-  // Crucial: Clean up watch handle on component unmount to prevent memory leaks
   useEffect(() => {
     return () => {
       if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {

@@ -71,7 +71,6 @@ export default function Analytics() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Header */}
       <SectionHeader
         icon={BarChart3}
         title="Network Congestion & Routing Analytics"
@@ -87,7 +86,6 @@ export default function Analytics() {
         }
       />
 
-      {/* Top 4 KPI Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Avg System Time Saved"
@@ -124,9 +122,7 @@ export default function Analytics() {
         />
       </div>
 
-      {/* Main Visualizations: 24h Speed/Congestion Curve + Congestion Ratio Pie */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Speed Trend Line Chart */}
         <div className="lg:col-span-2">
           <Card
             title="24-Hour Velocity & Diurnal Congestion Curve"
@@ -166,7 +162,6 @@ export default function Analytics() {
           </Card>
         </div>
 
-        {/* Congestion Distribution Pie Chart */}
         <Card
           title="Congestion Distribution"
           subtitle="Network proportion by traffic severity category"
@@ -216,9 +211,7 @@ export default function Analytics() {
         </Card>
       </div>
 
-      {/* Busiest & Fastest Roads Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Busiest Roads */}
         <Card
           title="Highest Demand Corridors (Busiest)"
           subtitle="Road segments with top vehicle volume and impedance"
@@ -257,7 +250,6 @@ export default function Analytics() {
           </div>
         </Card>
 
-        {/* Fastest Highway Corridors */}
         <Card
           title="Optimal Flow Corridors (Fastest)"
           subtitle="Segments operating near free-flow design capacity"

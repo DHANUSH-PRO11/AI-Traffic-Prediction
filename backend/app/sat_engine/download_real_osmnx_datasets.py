@@ -1,11 +1,3 @@
-"""
-download_real_osmnx_datasets.py
---------------------------------
-Downloads real OpenStreetMap road networks and traffic infrastructure datasets
-directly via the OSMnx Python library for Tamil Nadu hubs (Chennai, Coimbatore, Madurai, Salem, Trichy)
-and saves clean, structured CSV & JSON datasets into the datasets/ folder.
-"""
-
 import os
 import json
 import time
@@ -22,7 +14,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATASETS_DIR = os.path.join(BASE_DIR, "datasets")
 OSMNX_DIR = os.path.join(DATASETS_DIR, "osmnx")
 
-# Target cities for live OSMnx spatial data extraction
 TARGET_CITIES = [
     "Chennai, Tamil Nadu, India",
     "Coimbatore, Tamil Nadu, India",
@@ -31,7 +22,6 @@ TARGET_CITIES = [
     "Salem, Tamil Nadu, India",
 ]
 
-# OSM Feature tags to query via OSMnx
 FEATURE_TAGS: dict[str, Any] = {
     "traffic_signals": {"highway": "traffic_signals"},
     "fuel_stations":   {"amenity": "fuel"},
@@ -42,17 +32,11 @@ FEATURE_TAGS: dict[str, Any] = {
     "parking":         {"amenity": "parking"},
 }
 
-
 def setup_directories():
     os.makedirs(DATASETS_DIR, exist_ok=True)
     os.makedirs(OSMNX_DIR, exist_ok=True)
 
-
 def download_osmnx_road_network():
-    """
-    Downloads real spatial road network graph via OSMnx for major cities,
-    extracts node and edge GeoDataFrames, and saves them to CSV datasets.
-    """
     if ox is None:
         print("[OSMnx] Library not installed. Skipping live OSMnx download.")
         return None, None
@@ -65,11 +49,9 @@ def download_osmnx_road_network():
         city_name = city_query.split(",")[0].strip()
         print(f" -> Downloading OSMnx road graph for '{city_name}'...")
         try:
-            # Query OSMnx for drive network
             G = ox.graph_from_place(city_query, network_type="drive", simplify=True)
             nodes_gdf, edges_gdf = ox.graph_to_gdfs(G)
 
-            # Process Nodes
             for node_id, row in nodes_gdf.iterrows():
                 all_nodes.append({
                     "node_id": int(str(node_id)),
@@ -79,7 +61,6 @@ def download_osmnx_road_network():
                     "street_count": int(str(row.get("street_count", 0))),
                 })
 
-            # Process Edges
             for edge_idx, row in edges_gdf.iterrows():
                 u = edge_idx[0] if isinstance(edge_idx, (tuple, list)) else row.get("u", 0)
                 v = edge_idx[1] if isinstance(edge_idx, (tuple, list)) and len(edge_idx) > 1 else row.get("v", 0)
@@ -108,7 +89,6 @@ def download_osmnx_road_network():
         except Exception as exc:
             print(f"    [!] Failed live fetch for '{city_name}': {exc}")
 
-    # Save Nodes dataset
     if all_nodes:
         nodes_df = pd.DataFrame(all_nodes).drop_duplicates(subset=["node_id", "city"])
         nodes_csv_main = os.path.join(DATASETS_DIR, "osmnx_road_network_nodes.csv")
@@ -117,7 +97,6 @@ def download_osmnx_road_network():
         nodes_df.to_csv(nodes_csv_sub, index=False)
         print(f" -> Saved {len(nodes_df)} road network nodes to {nodes_csv_main}")
 
-    # Save Edges dataset
     if all_edges:
         edges_df = pd.DataFrame(all_edges)
         edges_csv_main = os.path.join(DATASETS_DIR, "osmnx_road_network_edges.csv")
@@ -126,12 +105,7 @@ def download_osmnx_road_network():
         edges_df.to_csv(edges_csv_sub, index=False)
         print(f" -> Saved {len(edges_df)} road network edges to {edges_csv_main}")
 
-
 def download_osmnx_features():
-    """
-    Downloads real spatial infrastructure elements (Traffic Signals, Fuel Stations, Tolls, Bus Stops, Speed Cameras, Hospitals, Parking)
-    using OSMnx features_from_place API for target cities.
-    """
     if ox is None:
         print("[OSMnx] Library not installed. Skipping live features download.")
         return []
@@ -175,7 +149,6 @@ def download_osmnx_features():
             except Exception as exc:
                 print(f"    - Could not fetch '{feature_type}' for {city_name}: {exc}")
 
-    # Save aggregated spatial infrastructure dataset
     if all_features:
         features_df = pd.DataFrame(all_features).drop_duplicates(subset=["name", "lat", "lon"])
         infra_csv_main = os.path.join(DATASETS_DIR, "osmnx_traffic_infrastructure.csv")
@@ -184,7 +157,6 @@ def download_osmnx_features():
         features_df.to_csv(infra_csv_sub, index=False)
         print(f"\n -> Total aggregated OSMnx infrastructure entries saved: {len(features_df)} to {infra_csv_main}")
 
-    # Save per-category files in datasets/osmnx/
     for cat, items in categorized.items():
         if items:
             cat_df = pd.DataFrame(items).drop_duplicates(subset=["name", "lat", "lon"])
@@ -194,11 +166,7 @@ def download_osmnx_features():
             cat_df.to_csv(csv_p, index=False)
             print(f" -> Saved {len(cat_df)} '{cat}' records -> {csv_p}")
 
-
 def build_metadata_summary():
-    """
-    Generates metadata statistics JSON file for datasets/osmnx/.
-    """
     print("\n[3/3] Generating OSMnx metadata summary...")
     summary = {
         "dataset_name": "OSMnx Real OpenStreetMap Spatial Dataset",
@@ -229,7 +197,6 @@ def build_metadata_summary():
         json.dump(summary, f, indent=2)
     print(f" -> Metadata saved to {meta_path}")
 
-
 def main():
     print("=" * 70)
     print("  OSMnx LIBRARY LIVE DATASET DOWNLOADER (OPENSTREETMAP -> DATASETS/)")
@@ -246,7 +213,6 @@ def main():
     print(f"[SUCCESS] LIVE OSMnx DATASET DOWNLOAD COMPLETED IN {elapsed}s!")
     print(f"Datasets written to: {DATASETS_DIR}")
     print("=" * 70)
-
 
 if __name__ == "__main__":
     main()

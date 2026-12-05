@@ -1,15 +1,3 @@
-"""
-verify_all.py
--------------
-Integrity test suite verifying:
-1. Dataset exists and contains >2500 samples with ML feature columns
-2. ML model loads and predicts with class probabilities
-3. Graph network loads with 30 city nodes and 66 edges
-4. Dijkstra route calculation produces distance, travel time, and coordinates
-5. Database history save, retrieval, and clear operations function properly
-6. OSMnx infrastructure datasets load
-"""
-
 import os
 import sys
 import traceback
@@ -23,13 +11,12 @@ import pandas as pd
 try:
     from app.sat_engine.config import DATASETS_DIR
 except ImportError:
-    from config import DATASETS_DIR  # type: ignore
+    from config import DATASETS_DIR
 
 REQUIRED_DATASET_COLUMNS = [
     "hour", "day", "festival", "rainfall", "temperature",
     "road_type", "vehicle_count", "label",
 ]
-
 
 def test_dataset():
     path = os.path.join(DATASETS_DIR, "real_traffic_dataset.csv")
@@ -42,7 +29,6 @@ def test_dataset():
     missing = [c for c in REQUIRED_DATASET_COLUMNS if c not in df.columns]
     assert not missing, f"Dataset missing required columns: {missing}"
     print(f"[OK] [Dataset Test Passed]: {len(df)} records in real_traffic_dataset.csv")
-
 
 def test_ml_model():
     from predict import predict_traffic, predict_traffic_details, _load_model, LABEL_MAP
@@ -65,11 +51,9 @@ def test_ml_model():
     for class_name in LABEL_MAP.values():
         assert class_name in probs, f"Missing class probability for {class_name}"
     assert 0.0 < float(details["confidence"]) <= 1.0
-    # Hardcoded fallback uses confidence 0.75 and these exact probabilities
     fallback_probs = {"Low": 0.1, "Medium": 0.75, "Heavy": 0.1, "Very Heavy": 0.05}
     assert probs != fallback_probs, "Predictor returned the unloaded-model fallback instead of the trained model"
     print(f"[OK] [ML Predictor Test Passed]: Predicted '{label}' with confidence {details['confidence'] * 100:.1f}%")
-
 
 def test_graph_and_dijkstra():
     from graph_loader import get_graph
@@ -90,7 +74,6 @@ def test_graph_and_dijkstra():
         f"({len(G.nodes)} nodes, {len(G.edges)} edges)"
     )
 
-
 def test_database():
     from database import save_history, get_history, clear_history, get_db
 
@@ -109,7 +92,6 @@ def test_database():
     else:
         print(f"[OK] [Database Test Passed]: History save/retrieve OK ({len(history)} items; skip full clear on live MongoDB)")
 
-
 def test_osmnx_datasets():
     from osmnx_manager import get_osmnx_features, get_osmnx_datasets_summary
 
@@ -125,7 +107,6 @@ def test_osmnx_datasets():
         f"[OK] [OSMnx Datasets Test Passed]: {summary['total_infrastructure_elements']} features "
         f"loaded across {len(summary['datasets'])} OSM categories"
     )
-
 
 if __name__ == "__main__":
     tests = [

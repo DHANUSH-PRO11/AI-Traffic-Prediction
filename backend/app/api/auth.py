@@ -13,7 +13,6 @@ def hash_pw(pw: str) -> str:
     return hashlib.sha256(pw.encode("utf-8")).hexdigest()
 
 def create_fake_jwt(email: str) -> str:
-    # Deterministic token string
     exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)).isoformat()
     return f"bearer_{hashlib.md5((email + exp).encode()).hexdigest()}"
 

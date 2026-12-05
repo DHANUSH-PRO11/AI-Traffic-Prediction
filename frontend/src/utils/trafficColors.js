@@ -1,13 +1,8 @@
-/**
- * Unified Traffic Level Color and Badge Utility.
- * Follows a crisp white aesthetic with emerald green and red severity indicators.
- */
-
 export const TRAFFIC_LEVELS = {
   LOW: {
     label: 'Low (Free Flow)',
     shortLabel: 'LOW',
-    hex: '#10b981',        // Emerald-500
+    hex: '#10b981',
     borderClass: 'border-emerald-300',
     bgClass: 'bg-emerald-50',
     textClass: 'text-emerald-800',
@@ -17,7 +12,7 @@ export const TRAFFIC_LEVELS = {
   MEDIUM: {
     label: 'Medium (Moderate Delays)',
     shortLabel: 'MEDIUM',
-    hex: '#f59e0b',        // Amber-500
+    hex: '#f59e0b',
     borderClass: 'border-amber-300',
     bgClass: 'bg-amber-50',
     textClass: 'text-amber-800',
@@ -27,7 +22,7 @@ export const TRAFFIC_LEVELS = {
   HIGH: {
     label: 'High (Heavy Traffic)',
     shortLabel: 'HIGH',
-    hex: '#ea580c',        // Orange-600
+    hex: '#ea580c',
     borderClass: 'border-orange-300',
     bgClass: 'bg-orange-50',
     textClass: 'text-orange-800',
@@ -37,7 +32,7 @@ export const TRAFFIC_LEVELS = {
   SEVERE: {
     label: 'Severe (Gridlock / Closed)',
     shortLabel: 'SEVERE',
-    hex: '#ef4444',        // Red-500
+    hex: '#ef4444',
     borderClass: 'border-red-300',
     bgClass: 'bg-red-50',
     textClass: 'text-red-800',

@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: [
     "./index.html",
@@ -9,10 +8,10 @@ export default {
     extend: {
       colors: {
         traffic: {
-          low: '#10b981',       // emerald-500
-          medium: '#f59e0b',    // amber-500
-          high: '#f97316',      // orange-500
-          severe: '#ef4444',    // red-500
+          low: '#10b981',
+          medium: '#f59e0b',
+          high: '#f97316',
+          severe: '#ef4444',
         },
         brand: {
           50: '#eef2ff',

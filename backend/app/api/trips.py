@@ -10,9 +10,6 @@ router = APIRouter(prefix="/trips", tags=["User Trips & Continuous Learning"])
 
 @router.post("/", response_model=UserTripResponse)
 def record_user_trip(trip_in: UserTripCreate, db: Session = Depends(get_db)):
-    """
-    Records a completed user trip into the database for continuous ML feedback loop.
-    """
     trip = UserTrip(
         user_id=trip_in.user_id,
         source=trip_in.source,
@@ -31,8 +28,5 @@ def record_user_trip(trip_in: UserTripCreate, db: Session = Depends(get_db)):
 
 @router.get("/", response_model=List[UserTripResponse])
 def get_user_trips(limit: int = 50, db: Session = Depends(get_db)):
-    """
-    Retrieves recent user trip history.
-    """
     trips = db.query(UserTrip).order_by(UserTrip.created_at.desc()).limit(limit).all()
     return trips

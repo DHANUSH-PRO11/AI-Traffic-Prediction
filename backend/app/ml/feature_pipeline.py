@@ -1,7 +1,6 @@
 import numpy as np
 from typing import Dict, Any, List, Tuple
 
-# Type alias for the (X, y) matrix pair returned by extract_features_from_records
 TupleMatrix = Tuple[np.ndarray, np.ndarray]
 
 ROAD_TYPES = ["highway", "arterial", "secondary", "residential"]
@@ -22,12 +21,10 @@ FEATURE_NAMES = [
     "previous_speed",
     "previous_volume",
     "accident",
-    # One-hot road types
     "road_type_highway",
     "road_type_arterial",
     "road_type_secondary",
     "road_type_residential",
-    # One-hot weather
     "weather_Clear",
     "weather_Overcast",
     "weather_Rain",
@@ -36,9 +33,6 @@ FEATURE_NAMES = [
 ]
 
 def extract_features_from_dict(data: Dict[str, Any]) -> np.ndarray:
-    """
-    Transforms a single feature dictionary into a 1 x D numpy array.
-    """
     hour = float(data.get("hour", 12))
     day_of_week = float(data.get("day_of_week", 0))
     month = float(data.get("month", 5))
@@ -72,9 +66,6 @@ def extract_features_from_dict(data: Dict[str, Any]) -> np.ndarray:
     return np.array([features], dtype=float)
 
 def extract_features_from_records(records: List[Dict[str, Any]]) -> TupleMatrix:
-    """
-    Converts a list of observation dictionaries into X (features matrix) and y (average_speed).
-    """
     X_rows = []
     y_rows = []
     

@@ -5,7 +5,6 @@ from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, HTTPException, Query, Body, Request
 from app.schemas.schemas import RouteRequest, PredictRequest, OsmndDownloadRequest
 
-# Add sat_engine directory to sys.path so modules can be imported directly
 SAT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../sat_engine"))
 if SAT_DIR not in sys.path:
     sys.path.insert(0, SAT_DIR)
@@ -23,15 +22,8 @@ from app.sat_engine.osmnx_manager import (
 
 router = APIRouter(tags=["Smart Traffic Finder (sat)"])
 
-
-# ── Route endpoints ───────────────────────────────────────────────────────────
-
 @router.post("/route")
 def route_endpoint(req: RouteRequest):
-    """
-    Find best route between two locations/cities using OSRM + traffic Dijkstra.
-    Returns: distance_km, travel_time_min, traffic, weather, coordinates, road_type, vehicle_times, hourly_forecast, routes
-    """
     source = (req.source or "").strip()
     destination = (req.destination or "").strip()
     vehicle_type = (req.vehicle_type or "car").strip()
@@ -46,7 +38,6 @@ def route_endpoint(req: RouteRequest):
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Routing failed: {exc}")
 
-    # Persist to history
     save_history(
         source=result_data["source"],
         destination=result_data["destination"],
@@ -57,12 +48,8 @@ def route_endpoint(req: RouteRequest):
 
     return result_data
 
-
-# ── Predict endpoints ─────────────────────────────────────────────────────────
-
 @router.post("/predict")
 def predict_endpoint(req: PredictRequest):
-    """Predict traffic level for raw features."""
     now = datetime.datetime.now()
     features = {
         "hour": req.hour if req.hour is not None else now.hour,
@@ -79,13 +66,8 @@ def predict_endpoint(req: PredictRequest):
 
     return {"traffic": traffic, "features": features}
 
-
 @router.post("/predict-live")
 def predict_live_endpoint(req: PredictRequest):
-    """
-    Interactive ML prediction tool returning full class probability breakdown,
-    confidence score, and traffic multiplier.
-    """
     now = datetime.datetime.now()
     features = {
         "hour": req.hour if req.hour is not None else now.hour,
@@ -109,27 +91,19 @@ def predict_live_endpoint(req: PredictRequest):
         "probabilities": details["probabilities"]
     }
 
-
-# ── Search History ────────────────────────────────────────────────────────────
-
 @router.get("/history")
 def get_history_endpoint(limit: int = 100):
     limit = min(limit, 200)
     records = get_history(limit)
     return {"history": records, "count": len(records)}
 
-
 @router.delete("/history")
 def delete_history_endpoint():
     deleted_count = clear_history()
     return {"status": "success", "message": "Search history cleared", "deleted": deleted_count}
 
-
-# ── Analytics ─────────────────────────────────────────────────────────────────
-
 @router.get("/analytics")
 def analytics_endpoint():
-    """Return model evaluation metrics, dataset statistics, and feature importances."""
     import json
     meta_path = os.path.join(SAT_DIR, "models", "model_metadata.json")
     if os.path.exists(meta_path):
@@ -155,9 +129,6 @@ def analytics_endpoint():
         "class_distribution": {"Medium": 1149, "Heavy": 1120, "Low": 547, "Very Heavy": 184}
     }
 
-
-# ── Weather ───────────────────────────────────────────────────────────────────
-
 @router.get("/weather")
 def weather_endpoint(place: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None):
     try:
@@ -167,14 +138,10 @@ def weather_endpoint(place: Optional[str] = None, lat: Optional[float] = None, l
             lat_f, lon_f = geocode_location(place)
             data = get_weather(lat_f, lon_f)
         else:
-            # Default to Tamil Nadu central coordinates
             data = get_weather(11.1271, 78.6569)
         return data
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
-
-
-# ── OSMnx Datasets & Features ─────────────────────────────────────────────────
 
 @router.get("/osmnx/datasets")
 @router.get("/api/osmnx/datasets")
@@ -184,7 +151,6 @@ def osmnx_datasets_summary_endpoint():
         return summary
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to get OSMnx datasets summary: {exc}")
-
 
 @router.get("/osmnx/features")
 @router.get("/api/osmnx/features")
@@ -200,7 +166,6 @@ def osmnx_features_endpoint(type: str = "traffic_signals", place: str = "Tamil N
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch OSMnx features: {exc}")
-
 
 @router.post("/osmnx/download")
 @router.post("/api/osmnx/download")

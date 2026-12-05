@@ -51,15 +51,12 @@ import { getTrafficColorHex } from '../utils/trafficColors';
 import { useDeviceLocation } from '../hooks/useDeviceLocation';
 import { reverseGeocode } from '../utils/reverseGeocode';
 
-// Safe Leaflet [lat, lon] converter
 const toLatLng = (pt) => {
   if (!pt || pt.length < 2) return [11.1271, 78.6569];
-  // If first number is > 50, it is longitude (Tamil Nadu lon is ~76-80, lat is ~8-13)
   if (pt[0] > 50) return [pt[1], pt[0]];
   return [pt[0], pt[1]];
 };
 
-// Google Maps Style Destination Pin (Red teardrop with white dot)
 const createDestinationPinIcon = (label) => L.divIcon({
   className: 'google-dest-pin',
   html: `
@@ -80,7 +77,6 @@ const createDestinationPinIcon = (label) => L.divIcon({
   iconAnchor: [0, 0]
 });
 
-// Google Maps Style Origin Pin (Blue circle pin)
 const createOriginPinIcon = (label) => L.divIcon({
   className: 'google-origin-pin',
   html: `
@@ -101,7 +97,6 @@ const createOriginPinIcon = (label) => L.divIcon({
   iconAnchor: [0, 0]
 });
 
-// Hazard Icon with Pulse
 const createHazardIcon = () => L.divIcon({
   className: 'custom-hazard-marker',
   html: `
@@ -115,7 +110,6 @@ const createHazardIcon = () => L.divIcon({
   iconAnchor: [0, 0]
 });
 
-// OSMnx Infrastructure Pin
 const createInfraIcon = (color, label) => L.divIcon({
   className: 'custom-infra-marker',
   html: `
@@ -157,7 +151,6 @@ function MapInnerControls({ onLocate, locating, isUsingCurrentLocation }) {
   const map = useMap();
   return (
     <div className="leaflet-bottom leaflet-right !m-0 !p-6 flex flex-col items-center gap-3 select-none pointer-events-auto z-[1000]">
-      {/* Google Maps "Locate Me / Re-Center" FAB */}
       <button
         type="button"
         onClick={onLocate}
@@ -176,7 +169,6 @@ function MapInnerControls({ onLocate, locating, isUsingCurrentLocation }) {
         )}
       </button>
 
-      {/* Map Zoom Controls (+ / -) */}
       <div className="flex flex-col rounded-xl overflow-hidden shadow-xl border border-neutral-200 bg-white select-none">
         <button
           type="button"
@@ -229,7 +221,6 @@ export default function MapRoute() {
   const [activeTab, setActiveTab] = useState('recommended');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
-  // Search filter query state for autocomplete
   const [originSearch, setOriginSearch] = useState('');
   const [destSearch, setDestSearch] = useState('');
   const [showOriginDropdown, setShowOriginDropdown] = useState(false);
@@ -237,12 +228,10 @@ export default function MapRoute() {
   const originInputRef = useRef(null);
   const destInputRef = useRef(null);
 
-  // Google Maps Map Style (Default / Satellite / Dark)
-  const [mapStyle, setMapStyle] = useState('streets'); // 'streets' | 'satellite'
+  const [mapStyle, setMapStyle] = useState('streets');
   const [showLiveTrafficLayer, setShowLiveTrafficLayer] = useState(true);
   const [showTrafficLegend, setShowTrafficLegend] = useState(false);
 
-  // Real-time device-based current location hook
   const {
     latitude: deviceLat,
     longitude: deviceLng,
@@ -260,7 +249,6 @@ export default function MapRoute() {
   const [isPickingOnMap, setIsPickingOnMap] = useState(false);
   const [panTarget, setPanTarget] = useState(null);
 
-  // OSMnx layer overlays
   const [activeInfraLayer, setActiveInfraLayer] = useState(null);
   const [infraFeatures, setInfraFeatures] = useState([]);
 
@@ -534,7 +522,6 @@ export default function MapRoute() {
   const sourceCoord = nodes.find(n => n.node_id === sourceNode);
   const destCoord = nodes.find(n => n.node_id === destNode);
 
-  // Filtered nodes for dropdown autocomplete
   const filteredOriginNodes = nodes.filter(n => 
     !originSearch || n.name.toLowerCase().includes(originSearch.toLowerCase())
   );
@@ -545,13 +532,11 @@ export default function MapRoute() {
   return (
     <div className="relative w-full h-[calc(100vh-4rem)] overflow-hidden font-sans bg-neutral-100 flex flex-col lg:flex-row">
       
-      {/* ── GOOGLE MAPS FLOATING DIRECTIONS PANEL (Left Side) ──────────────── */}
       <div 
         className={`absolute top-3 left-3 z-[1000] w-[calc(100%-1.5rem)] sm:w-[410px] max-h-[calc(100%-1.5rem)] bg-white rounded-2xl shadow-2xl border border-neutral-200/90 flex flex-col transition-all duration-300 ease-in-out ${
           isSidebarCollapsed ? 'translate-y-[-120%] pointer-events-none opacity-0' : 'translate-y-0 opacity-100'
         }`}
       >
-        {/* Google Maps Transport Mode Bar */}
         <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 bg-neutral-50/70 rounded-t-2xl">
           <div className="flex items-center gap-1.5 bg-neutral-200/60 p-1 rounded-xl">
             {[
@@ -583,7 +568,6 @@ export default function MapRoute() {
             })}
           </div>
 
-          {/* Quick Collapse Button */}
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed(true)}
@@ -594,23 +578,16 @@ export default function MapRoute() {
           </button>
         </div>
 
-        {/* Google Maps Origin / Destination Input Box */}
         <div className="p-4 bg-white border-b border-neutral-100 space-y-2.5 relative">
           <div className="flex items-center gap-3">
-            {/* Left Track Graphic: Blue Circle (A) -> Vertical Dots -> Red Pin (B) */}
             <div className="flex flex-col items-center justify-between h-[84px] py-2 shrink-0">
-              {/* Origin Blue Ring */}
               <div className="w-3.5 h-3.5 rounded-full border-[3px] border-blue-600 bg-white shadow-xs" />
-              {/* Connecting Dotted Track */}
               <div className="w-0.5 h-7 border-l-2 border-dashed border-neutral-300 my-0.5" />
-              {/* Destination Red Teardrop Pin */}
               <div className="w-3.5 h-3.5 rounded-full bg-red-600 border-[2.5px] border-white ring-2 ring-red-500 shadow-xs" />
             </div>
 
-            {/* Input Fields Column */}
             <div className="flex-1 space-y-2 relative">
               
-              {/* 1. STARTING POINT INPUT (Origin) */}
               <div className="relative">
                 {isUsingCurrentLocation ? (
                   <div className="flex items-center justify-between w-full bg-blue-50/80 border border-blue-300 rounded-xl px-3 py-2 text-xs font-bold text-blue-900 shadow-xs">
@@ -665,10 +642,8 @@ export default function MapRoute() {
                   </div>
                 )}
 
-                {/* Origin Autocomplete Dropdown */}
                 {showOriginDropdown && (
                   <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-neutral-100">
-                    {/* Top Choice: Use Current Location */}
                     <button
                       type="button"
                       onClick={() => {
@@ -689,7 +664,6 @@ export default function MapRoute() {
                       </div>
                     </button>
 
-                    {/* Pick on Map Choice */}
                     <button
                       type="button"
                       onClick={() => {
@@ -702,7 +676,6 @@ export default function MapRoute() {
                       <span>Choose on Map</span>
                     </button>
 
-                    {/* Filtered Cities */}
                     <div className="py-1">
                       <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
                         Tamil Nadu Major Hubs
@@ -734,7 +707,6 @@ export default function MapRoute() {
                 )}
               </div>
 
-              {/* 2. DESTINATION INPUT */}
               <div className="relative">
                 <div className="relative flex items-center">
                   <input
@@ -760,7 +732,6 @@ export default function MapRoute() {
                   )}
                 </div>
 
-                {/* Destination Dropdown */}
                 {showDestDropdown && (
                   <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-neutral-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-neutral-100">
                     <div className="py-1">
@@ -793,7 +764,6 @@ export default function MapRoute() {
               </div>
             </div>
 
-            {/* Swap Button (Right Edge) */}
             <button
               type="button"
               onClick={() => {
@@ -813,9 +783,7 @@ export default function MapRoute() {
             </button>
           </div>
 
-          {/* Quick Action Chips Bar */}
           <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5 text-[11px] no-scrollbar">
-            {/* Quick "Your Location" Chip */}
             <button
               type="button"
               onClick={handleLocateMe}
@@ -830,7 +798,6 @@ export default function MapRoute() {
               <span>{locatingDevice ? 'Detecting...' : 'Your Location'}</span>
             </button>
 
-            {/* Popular Tamil Nadu Highway Corridors */}
             {[
               { label: 'Chennai ⇄ CBE', src: 'Chennai', dst: 'Coimbatore' },
               { label: 'Chennai ⇄ Salem', src: 'Chennai', dst: 'Salem' },
@@ -857,7 +824,6 @@ export default function MapRoute() {
             ))}
           </div>
 
-          {/* Location Connection Status Pill */}
           {locationStatus && (
             <div className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
               <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -866,10 +832,8 @@ export default function MapRoute() {
           )}
         </div>
 
-        {/* Scrollable Results & Controls Container */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
           
-          {/* Main Action Button */}
           <Button
             onClick={() => handleCalculateRoute()}
             disabled={loadingRoute || !sourceNode || !destNode || sourceNode === destNode}
@@ -880,11 +844,9 @@ export default function MapRoute() {
             {loadingRoute ? 'CALCULATING OPTIMAL ROUTE...' : 'DIRECTIONS & LIVE TRAFFIC'}
           </Button>
 
-          {/* Google Maps Style Route Cards */}
           {routeResult && currentActiveRoute && (
             <div className="space-y-3 pt-1">
               
-              {/* Route Alternative Tabs */}
               <div className="flex rounded-xl bg-neutral-100 p-1 text-xs border border-neutral-200">
                 <button
                   type="button"
@@ -925,11 +887,9 @@ export default function MapRoute() {
                 )}
               </div>
 
-              {/* Primary Active Route Card */}
               <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-sm space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
-                    {/* Big Bold Travel Time (Google Maps Style) */}
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl font-black text-neutral-950 font-mono tracking-tight">
                         {formatDuration(currentActiveRoute.total_travel_time_min)}
@@ -939,7 +899,6 @@ export default function MapRoute() {
                       </span>
                     </div>
 
-                    {/* ETA Arrival Time */}
                     <div className="flex items-center gap-1.5 mt-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 w-fit">
                       <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <span>Arrive by ~{getEstimatedETA(currentActiveRoute.total_travel_time_min)}</span>
@@ -949,7 +908,6 @@ export default function MapRoute() {
                   <TrafficBadge level={currentActiveRoute.overall_traffic_level} />
                 </div>
 
-                {/* Corridor & Congestion Description */}
                 <div className="text-xs space-y-1">
                   <div className="font-bold text-neutral-800 flex items-center gap-1.5">
                     <Navigation className="w-3.5 h-3.5 text-blue-600" />
@@ -966,7 +924,6 @@ export default function MapRoute() {
                   </p>
                 </div>
 
-                {/* Multi-Vehicle Speeds Comparison */}
                 {vehicleTimes && (
                   <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-neutral-100 text-center">
                     <div className={`p-2 rounded-xl border ${vehicleType === 'car' ? 'bg-blue-50 border-blue-300 font-bold text-blue-900' : 'bg-neutral-50 border-neutral-200 text-neutral-700'}`}>
@@ -984,7 +941,6 @@ export default function MapRoute() {
                   </div>
                 )}
 
-                {/* Turn-by-Turn Corridor Breakdown */}
                 {currentActiveRoute.segments?.length > 0 && (
                   <div className="pt-2 border-t border-neutral-100">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">
@@ -1011,7 +967,6 @@ export default function MapRoute() {
                   </div>
                 )}
 
-                {/* Hourly Departure Forecast */}
                 {hourlyForecast && hourlyForecast.length > 0 && (
                   <div className="pt-2 border-t border-neutral-100 space-y-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
@@ -1035,7 +990,6 @@ export default function MapRoute() {
                   </div>
                 )}
 
-                {/* Log Trip Feedback Button */}
                 <Button
                   variant="secondary"
                   onClick={handleRecordTrip}
@@ -1053,7 +1007,6 @@ export default function MapRoute() {
             </div>
           )}
 
-          {/* Routing Strategy & Weather Options */}
           <div className="pt-2 border-t border-neutral-100 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-neutral-700">Optimization Strategy</span>
@@ -1083,7 +1036,6 @@ export default function MapRoute() {
         </div>
       </div>
 
-      {/* ── EXPAND BUTTON (when sidebar is collapsed) ────────────────────────── */}
       {isSidebarCollapsed && (
         <button
           type="button"
@@ -1096,10 +1048,8 @@ export default function MapRoute() {
         </button>
       )}
 
-      {/* ── LEAFLET MAP CANVAS ─────────────────────────────────────────────── */}
       <div className={`flex-1 relative h-full w-full bg-neutral-100 ${isPickingOnMap ? 'cursor-crosshair' : ''}`}>
         
-        {/* Floating Top-Center Banner when picking location on map */}
         {isPickingOnMap && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-neutral-900/90 text-white backdrop-blur-md px-4 py-2 rounded-full shadow-xl border border-neutral-700 text-xs font-bold flex items-center gap-2">
             <Crosshair className="w-4 h-4 text-blue-400 animate-spin" />
@@ -1114,12 +1064,9 @@ export default function MapRoute() {
           </div>
         )}
 
-        {/* ── GOOGLE MAPS FLOATING TOP-RIGHT CONTROLS ───────────────────────── */}
         <div className="absolute top-4 right-4 z-[1000] flex flex-col items-end gap-2.5 select-none pointer-events-auto">
           
-          {/* Live Traffic Toggle & Layer Mode */}
           <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl shadow-xl border border-neutral-200">
-            {/* Live Traffic Toggle */}
             <button
               type="button"
               onClick={() => setShowLiveTrafficLayer(!showLiveTrafficLayer)}
@@ -1134,7 +1081,6 @@ export default function MapRoute() {
               <span>Traffic</span>
             </button>
 
-            {/* Map Style (Streets / Satellite) */}
             <button
               type="button"
               onClick={() => setMapStyle(mapStyle === 'streets' ? 'satellite' : 'streets')}
@@ -1149,7 +1095,6 @@ export default function MapRoute() {
               <span>{mapStyle === 'satellite' ? 'Satellite' : 'Default'}</span>
             </button>
 
-            {/* Traffic Legend Toggle */}
             <button
               type="button"
               onClick={() => setShowTrafficLegend(!showTrafficLegend)}
@@ -1160,7 +1105,6 @@ export default function MapRoute() {
             </button>
           </div>
 
-          {/* Expandable Google Traffic Legend */}
           {showTrafficLegend && (
             <div className="bg-white p-3 rounded-2xl shadow-xl border border-neutral-200 text-xs w-52 space-y-2 animate-in fade-in zoom-in-95">
               <span className="text-[11px] font-bold text-neutral-700 block">Live Traffic Speed</span>
@@ -1185,7 +1129,6 @@ export default function MapRoute() {
             </div>
           )}
 
-          {/* OSMnx Feature Chips (Signals, Tolls, Radars, Fuel) */}
           <div className="flex items-center gap-1 bg-white p-1 rounded-xl shadow-lg border border-neutral-200 text-[10px]">
             {[
               { id: 'traffic_signals', label: 'Signals', icon: '🚦' },
@@ -1210,7 +1153,6 @@ export default function MapRoute() {
           </div>
         </div>
 
-        {/* Leaflet MapContainer */}
         <MapContainer
           center={[11.1271, 78.6569]}
           zoom={8}
@@ -1218,13 +1160,11 @@ export default function MapRoute() {
           scrollWheelZoom={true}
           style={{ height: '100%', width: '100%' }}
         >
-          {/* Google Maps Style Bottom-Right Controls: Re-Center & Zoom */}
           <MapInnerControls 
             onLocate={handleLocateMe}
             locating={locatingDevice}
             isUsingCurrentLocation={isUsingCurrentLocation}
           />
-          {/* Tile Layer: OpenStreetMap (Streets) or Esri World Imagery (Satellite) */}
           {mapStyle === 'satellite' ? (
             <TileLayer
               attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
@@ -1239,7 +1179,6 @@ export default function MapRoute() {
             />
           )}
 
-          {/* Live Traffic Network Segments (when toggled on) */}
           {showLiveTrafficLayer && networkSegments.map((seg) => {
             const latlngs = seg.geometry?.map(toLatLng) || [];
             const color = getTrafficColorHex(seg.traffic_level);
@@ -1267,7 +1206,6 @@ export default function MapRoute() {
             );
           })}
 
-          {/* Inactive Alternative Routes (Google Maps style Slate gray lines) */}
           {routeResult && (
             [routeResult.recommended_route, ...(routeResult.alternative_routes || [])]
               .filter(r => r && r !== currentActiveRoute)
@@ -1286,10 +1224,8 @@ export default function MapRoute() {
               ))
           )}
 
-          {/* Active Navigation Route (Google Maps Vibrant Blue with Deep Blue Casing) */}
           {currentActiveRoute && (
             <>
-              {/* Outer Casing */}
               <Polyline
                 positions={currentActiveRoute.geometry?.map(toLatLng) || []}
                 pathOptions={{
@@ -1300,7 +1236,6 @@ export default function MapRoute() {
                   lineJoin: 'round'
                 }}
               />
-              {/* Core Route Line */}
               <Polyline
                 positions={currentActiveRoute.geometry?.map(toLatLng) || []}
                 pathOptions={{
@@ -1314,12 +1249,10 @@ export default function MapRoute() {
             </>
           )}
 
-          {/* Auto-fit Bounds */}
           {currentActiveRoute && (
             <MapBoundsUpdater geometry={currentActiveRoute.geometry} />
           )}
 
-          {/* OSMnx Infrastructure Markers */}
           {infraFeatures.map((feat, i) => (
             <Marker
               key={`infra-${i}`}
@@ -1336,10 +1269,8 @@ export default function MapRoute() {
             </Marker>
           ))}
 
-          {/* Map Pan Controller */}
           <MapPanController panTarget={panTarget} />
 
-          {/* Map Click Setter for Pick-on-Map */}
           <MapClickLocationSetter 
             isPickingLocation={isPickingOnMap} 
             onLocationPicked={(lat, lng) => {
@@ -1348,7 +1279,6 @@ export default function MapRoute() {
             }} 
           />
 
-          {/* Current Location Marker & Radar Halos */}
           {userLocation && (
             <>
               <Circle
@@ -1392,7 +1322,6 @@ export default function MapRoute() {
             </>
           )}
 
-          {/* Origin Marker (when NOT using user device location) */}
           {!isUsingCurrentLocation && sourceCoord && (
             <Marker 
               position={[sourceCoord.lat, sourceCoord.lng]}
@@ -1406,7 +1335,6 @@ export default function MapRoute() {
             </Marker>
           )}
 
-          {/* Destination Marker (Red Pin B) */}
           {destCoord && (
             <Marker 
               position={[destCoord.lat, destCoord.lng]}
@@ -1420,7 +1348,6 @@ export default function MapRoute() {
             </Marker>
           )}
 
-          {/* Incident / Accident Markers */}
           {incidents.map((inc, i) => (
             <Marker
               key={`inc-${i}`}

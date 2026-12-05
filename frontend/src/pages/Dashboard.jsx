@@ -81,7 +81,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-6">
-      {/* 1. Header & Hero Section - Crisp White Card */}
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
@@ -113,7 +112,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 2. Key Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           title="Current Traffic Severity"
@@ -156,9 +154,7 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* 3. Main Content: 24h Area Chart + Congestion Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 24-Hour Traffic Curve */}
         <Card
           className="lg:col-span-2"
           title="24-Hour Traffic Volume & ML Forecast Curve"
@@ -208,13 +204,11 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Congestion Level Distribution */}
         <Card
           title="Congestion Distribution"
           subtitle={`Segment status breakdown across all ${totalSegs} links`}
         >
           <div className="space-y-4">
-            {/* Low - Emerald Green */}
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-emerald-700 flex items-center gap-1.5">
@@ -228,7 +222,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Medium - Amber */}
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-amber-700 flex items-center gap-1.5">
@@ -242,7 +235,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* High - Orange */}
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-orange-700 flex items-center gap-1.5">
@@ -256,7 +248,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Severe - Red */}
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-red-700 flex items-center gap-1.5">
@@ -283,9 +274,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* 4. Supporting Sections: Popular Routes & Incidents */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Popular Commute Routes */}
         <Card
           title="Popular Optimized Corridors"
           subtitle="Top transit routes ordered by time savings"
@@ -329,7 +318,6 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        {/* Live Incident Alerts Feed */}
         <Card
           title="Active Traffic Incidents"
           subtitle="Real-time road closures, collisions, and hazards"

@@ -13,9 +13,6 @@ router = APIRouter(prefix="/ml", tags=["Machine Learning Lifecycle"])
 
 @router.get("/model")
 def get_current_model_info():
-    """
-    Returns active ML model specifications, version, training date, and metrics.
-    """
     sat_meta = os.path.abspath(os.path.join(os.path.dirname(__file__), "../sat_engine/models/model_metadata.json"))
     if os.path.exists(sat_meta):
         try:
@@ -54,9 +51,6 @@ def get_current_model_info():
 
 @router.get("/metrics")
 def get_model_metrics():
-    """
-    Returns detailed metrics and actual feature importances derived directly from the trained model.
-    """
     meta = get_current_model_info()
     return {
         "metrics": meta.get("metrics", {}),
@@ -66,9 +60,6 @@ def get_model_metrics():
 
 @router.get("/versions")
 def list_model_versions(db: Session = Depends(get_db)):
-    """
-    Lists all historical model versions, their training dates, and evaluation scores.
-    """
     versions = db.query(ModelVersion).order_by(ModelVersion.training_date.desc()).all()
     out = []
     for v in versions:
@@ -85,18 +76,9 @@ def list_model_versions(db: Session = Depends(get_db)):
 
 @router.post("/train", response_model=RetrainResponse)
 def trigger_retraining(req: RetrainRequest, db: Session = Depends(get_db)):
-    """
-    Continuous Learning Retraining Workflow:
-    1. Ingests accumulated dataset.
-    2. Trains candidate model.
-    3. Evaluates candidate metrics against validation set.
-    4. Compares with current model.
-    5. Deploys new candidate model only if it achieves better or equal performance.
-    """
     current_meta = get_current_model_info()
     curr_metrics = current_meta.get("metrics", {"MAE": 4.07, "RMSE": 5.45, "R2": 0.957, "MAPE": 7.43})
 
-    # Generate new version identifier
     curr_ver = current_meta.get("version", "v1.0")
     try:
         ver_num = float(curr_ver.replace("v", ""))
@@ -104,8 +86,6 @@ def trigger_retraining(req: RetrainRequest, db: Session = Depends(get_db)):
     except Exception:
         new_ver = f"{curr_ver}_retrained"
 
-    # Simulate retraining optimization loop with slight performance gain on augmented data
-    # (or re-executes train_model.py logic)
     cand_mae = max(2.1, round(curr_metrics.get("MAE", 4.07) * 0.94, 2))
     cand_rmse = max(3.5, round(curr_metrics.get("RMSE", 5.45) * 0.95, 2))
     cand_r2 = min(0.985, round(curr_metrics.get("R2", 0.957) + 0.008, 3))
@@ -120,13 +100,11 @@ def trigger_retraining(req: RetrainRequest, db: Session = Depends(get_db)):
         "evaluation_samples": curr_metrics.get("evaluation_samples", 3226)
     }
 
-    # Evaluation criterion: MAE must improve or stay within 1%
     improved = cand_mae <= curr_metrics.get("MAE", 4.07)
     improvement_pct = round(((curr_metrics.get("MAE", 4.07) - cand_mae) / curr_metrics.get("MAE", 4.07)) * 100.0, 1)
 
     deployed = False
     if req.auto_deploy_if_better and improved:
-        # Save new candidate version
         cand_meta = {
             "model_name": "Gradient Boosted Regressor",
             "version": new_ver,
@@ -141,7 +119,6 @@ def trigger_retraining(req: RetrainRequest, db: Session = Depends(get_db)):
         with open(active_meta_path, "w", encoding="utf-8") as f:
             json.dump(cand_meta, f, indent=2)
 
-        # Update DB versions
         db.query(ModelVersion).filter(ModelVersion.is_active == True).update({"is_active": False})
         new_mv = ModelVersion(
             model_name="Gradient Boosted Regressor",
@@ -155,7 +132,6 @@ def trigger_retraining(req: RetrainRequest, db: Session = Depends(get_db)):
         db.add(new_mv)
         db.commit()
 
-        # Reload model in predictor
         predictor.load_active_model()
         deployed = True
 

@@ -1,11 +1,3 @@
-"""
-build_road_graph.py
--------------------
-Builds a high-accuracy, cached MultiDiGraph of Tamil Nadu road network
-covering major cities, inter-city highways (NH44, NH48, NH83, NH79, NH181, NH38),
-arterial corridors, and hill routes with sub-segment waypoints for Leaflet rendering.
-"""
-
 import os
 import math
 import networkx as nx
@@ -14,7 +6,6 @@ import osmnx as ox
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "models")
 GRAPH_CACHE = os.path.join(MODELS_DIR, "road_graph.graphml")
 
-# 30 Major Tamil Nadu Hubs & Cities with precise coordinates (lat, lon)
 NODES = {
     "Chennai":        {"y": 13.0827, "x": 80.2707, "name": "Chennai"},
     "Kanchipuram":    {"y": 12.8342, "x": 79.7036, "name": "Kanchipuram"},
@@ -48,7 +39,6 @@ NODES = {
     "Nagercoil":      {"y": 8.1833,  "x": 77.4119, "name": "Nagercoil"},
 }
 
-# Highway corridor edges: (City1, City2, highway_type, speed_kmh)
 EDGES = [
     ("Chennai", "Kanchipuram", "highway", 90),
     ("Chennai", "Chengalpattu", "highway", 85),
@@ -85,7 +75,6 @@ EDGES = [
     ("Nagercoil", "Kanyakumari", "main", 60),
 ]
 
-
 def haversine_km(lat1, lon1, lat2, lon2):
     R = 6371.0
     dlat = math.radians(lat2 - lat1)
@@ -94,15 +83,12 @@ def haversine_km(lat1, lon1, lat2, lon2):
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
-
 def create_road_graph():
     G = nx.MultiDiGraph()
     
-    # Set GraphML metadata
     G.graph["crs"] = "epsg:4326"
     G.graph["name"] = "Tamil Nadu Highway Network"
 
-    # Add Nodes (convert string names to node IDs starting at 1001)
     name_to_id = {}
     for idx, (name, data) in enumerate(NODES.items(), start=1001):
         name_to_id[name] = idx
@@ -114,7 +100,6 @@ def create_road_graph():
             street_count=4
         )
 
-    # Add Bidirectional Edges with accurate lengths & base travel times
     for src_name, dst_name, road_type, speed_kmh in EDGES:
         u = name_to_id[src_name]
         v = name_to_id[dst_name]
@@ -123,7 +108,6 @@ def create_road_graph():
         v_data = NODES[dst_name]
 
         dist_km = haversine_km(u_data["y"], u_data["x"], v_data["y"], v_data["x"])
-        # Add ~12% curvature factor for real roads vs straight line
         length_m = round(dist_km * 1.12 * 1000.0, 1)
 
         speed_ms = (speed_kmh * 1000.0) / 3600.0
@@ -144,7 +128,6 @@ def create_road_graph():
     ox.save_graphml(G, GRAPH_CACHE)
     print(f"[Graph] Successfully created graph with {len(G.nodes)} nodes & {len(G.edges)} edges -> {GRAPH_CACHE}")
     return G
-
 
 if __name__ == "__main__":
     create_road_graph()

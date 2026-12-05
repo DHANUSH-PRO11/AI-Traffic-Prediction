@@ -25,11 +25,9 @@ export default function Trips() {
   const [nodes, setNodes] = useState([]);
   const [showModal, setShowModal] = useState(false);
 
-  // Search & Filter state
   const [searchTerm, setSearchTerm] = useState('');
   const [algorithmFilter, setAlgorithmFilter] = useState('ALL');
 
-  // Form state
   const [source, setSource] = useState('Chennai');
   const [destination, setDestination] = useState('Coimbatore');
   const [distance, setDistance] = useState('504.0');
@@ -84,7 +82,6 @@ export default function Trips() {
     }
   };
 
-  // Filtered trips
   const filteredTrips = trips.filter(t => {
     const sTerm = searchTerm.toLowerCase();
     const matchesSearch = !searchTerm ||
@@ -95,7 +92,6 @@ export default function Trips() {
     return matchesSearch && matchesAlgo;
   });
 
-  // KPI Calculations
   const totalDistance = trips.reduce((sum, t) => sum + (Number(t.distance) || 0), 0);
   const avgVariance = trips.length > 0 
     ? (trips.reduce((sum, t) => sum + Math.abs((Number(t.actual_time) || 0) - (Number(t.predicted_time) || 0)), 0) / trips.length).toFixed(1)
@@ -103,7 +99,6 @@ export default function Trips() {
   const onTimeCount = trips.filter(t => (Number(t.actual_time) || 0) <= (Number(t.predicted_time) || 0) + 3).length;
   const onTimeRate = trips.length > 0 ? Math.round((onTimeCount / trips.length) * 100) : 100;
 
-  // CSV Export Handler
   const handleExportCSV = () => {
     if (!filteredTrips.length) return;
     const headers = ['Trip ID', 'Timestamp', 'Origin', 'Destination', 'Algorithm', 'Distance (km)', 'Predicted Time (min)', 'Actual Time (min)', 'Variance (min)'];
@@ -133,7 +128,6 @@ export default function Trips() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-6">
-      {/* 1. Header Section */}
       <SectionHeader
         title="User Trip History & Continuous Feedback"
         description="Completed driver trip telemetry stored to train and evaluate future ML model versions."
@@ -159,7 +153,6 @@ export default function Trips() {
         }
       />
 
-      {/* 2. Key Metrics Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-white border border-neutral-200 shadow-xs">
           <div className="flex items-center justify-between text-neutral-500 mb-1">
@@ -206,7 +199,6 @@ export default function Trips() {
         </div>
       </div>
 
-      {/* 3. Search & Filter Bar */}
       <div className="p-3 bg-white rounded-xl border border-neutral-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -245,7 +237,6 @@ export default function Trips() {
         </div>
       </div>
 
-      {/* 4. Main Content: Trips Table */}
       <Card
         title="Recorded Commuter Trips"
         subtitle="Chronological list of optimized paths and variance analysis"
@@ -332,7 +323,6 @@ export default function Trips() {
         )}
       </Card>
 
-      {/* Record Trip Modal */}
       <Modal
         isOpen={showModal}
         onClose={() => setShowModal(false)}

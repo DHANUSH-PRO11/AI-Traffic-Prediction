@@ -42,19 +42,15 @@ export default function AppLayout() {
 
   return (
     <div className="flex h-screen bg-neutral-100 text-neutral-900 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
       <Sidebar />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Top Header Navbar */}
         <Navbar
           trafficSummary={trafficSummary}
           isRefreshing={isRefreshing}
           onRefresh={loadStatus}
         />
 
-        {/* Dynamic Page Body - Full Viewport for Map, Scrollable for Content */}
         <main className={`flex-1 ${isMapPage ? 'overflow-hidden flex flex-col h-[calc(100vh-4rem)]' : 'overflow-y-auto overflow-x-hidden flex flex-col justify-between'}`}>
           <div className={isMapPage ? 'flex-1 h-full overflow-hidden' : 'p-6'}>
             <Outlet />

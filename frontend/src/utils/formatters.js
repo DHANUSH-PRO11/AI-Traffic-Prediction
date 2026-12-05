@@ -1,7 +1,3 @@
-/**
- * Formatter utilities for speed, distance, travel time, and timestamps.
- */
-
 export function formatSpeed(val) {
   if (val === undefined || val === null) return '0.0 km/h';
   return `${Number(val).toFixed(1)} km/h`;

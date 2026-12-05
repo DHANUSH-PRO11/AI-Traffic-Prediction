@@ -26,7 +26,6 @@ export default function Sidebar() {
   return (
     <aside className="w-64 bg-white border-r border-neutral-200 flex flex-col justify-between shrink-0 z-20 shadow-xs">
       <div>
-        {/* Brand Logo in Light Green & White */}
         <div className="p-5 border-b border-neutral-200 flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-400 flex items-center justify-center shadow-md shadow-emerald-600/20 text-white font-bold">
             <Zap className="w-5 h-5 fill-white" />
@@ -42,7 +41,6 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Navigation links */}
         <nav className="p-3 space-y-1">
           <div className="px-3 py-2 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
             Platform Modules
@@ -73,7 +71,6 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      {/* System Engine Health Card */}
       <div className="p-4 m-3 rounded-xl bg-neutral-50 border border-neutral-200">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">

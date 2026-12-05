@@ -1,9 +1,3 @@
-"""
-Model Evaluation & Diagnostic Script.
-Runs comprehensive testing on the active Gradient Boosted Regressor.
-Reports global metrics (MAE, RMSE, R2, MAPE) and slice diagnostics
-(Peak vs Off-peak, Weather impact, and Highway vs Arterial reliability).
-"""
 import os
 import sys
 import csv
@@ -21,8 +15,8 @@ try:
     from backend.app.ml.gbdt_model import GradientBoostedTrafficRegressor
     from backend.app.ml.feature_pipeline import FEATURE_NAMES, extract_features_from_records
 except ImportError:
-    from app.ml.gbdt_model import GradientBoostedTrafficRegressor  # type: ignore
-    from app.ml.feature_pipeline import FEATURE_NAMES, extract_features_from_records  # type: ignore
+    from app.ml.gbdt_model import GradientBoostedTrafficRegressor
+    from app.ml.feature_pipeline import FEATURE_NAMES, extract_features_from_records
 
 def evaluate_active_model():
     models_dir = os.path.join(BASE_DIR, "ml", "models")
@@ -34,7 +28,6 @@ def evaluate_active_model():
     print(f"Loading trained model from {model_json}...")
     model = GradientBoostedTrafficRegressor.load(model_json)
 
-    # Load dataset
     data_csv = os.path.join(BASE_DIR, "ml", "data", "raw", "traffic_observations.csv")
     if not os.path.exists(data_csv):
         print(f"Dataset not found at {data_csv}.")
@@ -47,7 +40,6 @@ def evaluate_active_model():
         for row in reader:
             records.append(row)
 
-    # Use out-of-time evaluation split (last 20%)
     split_idx = int(len(records) * 0.8)
     test_records = records[split_idx:]
     print(f"Evaluating across {len(test_records)} chronological holdout test samples...")
@@ -55,11 +47,8 @@ def evaluate_active_model():
     X_test, y_test = extract_features_from_records(test_records)
     preds = model.predict(X_test)
 
-    # Overall metrics
     overall_metrics = model.evaluate(X_test, y_test)
 
-    # Segment slices for in-depth diagnostics
-    # 1. Peak vs Off-Peak
     peak_indices = [
         i for i, r in enumerate(test_records)
         if (7.0 <= float(r.get("hour", r.get("hour_of_day", 12))) <= 9.5) or (16.5 <= float(r.get("hour", r.get("hour_of_day", 12))) <= 19.0)
@@ -88,14 +77,12 @@ def evaluate_active_model():
     peak_metrics = slice_metrics(peak_indices)
     offpeak_metrics = slice_metrics(offpeak_indices)
 
-    # 2. Highway vs Arterial
     hw_indices = [i for i, r in enumerate(test_records) if r.get("road_type") == "highway"]
     art_indices = [i for i, r in enumerate(test_records) if r.get("road_type") != "highway"]
 
     hw_metrics = slice_metrics(hw_indices)
     art_metrics = slice_metrics(art_indices)
 
-    # 3. Weather impact (Rain vs Clear)
     rain_indices = [i for i, r in enumerate(test_records) if r.get("weather_condition", r.get("weather")) == "Rain"]
     clear_indices = [i for i, r in enumerate(test_records) if r.get("weather_condition", r.get("weather")) == "Clear"]
 

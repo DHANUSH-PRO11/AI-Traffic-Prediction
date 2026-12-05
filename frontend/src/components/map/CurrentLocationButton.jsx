@@ -1,12 +1,6 @@
 import React from 'react';
 import { LocateFixed, Loader2, AlertCircle } from 'lucide-react';
 
-/**
- * CurrentLocationButton
- * Circular floating action button positioned at the bottom-left of the map canvas.
- * Conforms to Google Maps UI standards with touch-friendly dimensions, radar ping,
- * loading spinner state, and descriptive tooltips.
- */
 export default function CurrentLocationButton({
   onClick,
   loading = false,
@@ -43,12 +37,10 @@ export default function CurrentLocationButton({
               : 'Locate Me — Detect device location'
           }
         >
-          {/* Subtle radar wave when location active and idle */}
           {hasLocation && !loading && (
             <span className="absolute inset-0 rounded-full bg-blue-400 opacity-25 animate-ping pointer-events-none" />
           )}
 
-          {/* Icon state switcher */}
           <div className="relative flex items-center justify-center">
             {loading ? (
               <Loader2 className="w-6 h-6 md:w-7 md:h-7 animate-spin text-sky-600" />
@@ -67,7 +59,6 @@ export default function CurrentLocationButton({
           </div>
         </button>
 
-        {/* Clean floating tooltip on desktop hover */}
         <div className="absolute left-16 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-2 whitespace-nowrap bg-neutral-900/90 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl backdrop-blur-sm border border-neutral-700 flex items-center gap-1.5 z-50">
           <span className={`w-2 h-2 rounded-full ${
             loading ? 'bg-amber-400 animate-spin' : hasLocation ? 'bg-emerald-400 animate-pulse' : error ? 'bg-rose-400' : 'bg-blue-400'

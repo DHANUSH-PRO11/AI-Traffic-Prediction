@@ -147,7 +147,6 @@ export default function Predict() {
 
   const selectedRoad = roads.find(r => r.road_id === selectedRoadId);
 
-  // Speed comparison chart data
   const comparisonData = selectedRoad && prediction ? [
     { name: 'Speed Limit', speed: selectedRoad.max_speed_kmh, fill: '#94a3b8' },
     { name: 'Historical Avg', speed: Math.round(selectedRoad.max_speed_kmh * 0.78), fill: '#cbd5e1' },
@@ -156,7 +155,6 @@ export default function Predict() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Header */}
       <SectionHeader
         icon={Cpu}
         title="AI Traffic Speed & Travel Time Predictor"
@@ -164,13 +162,11 @@ export default function Predict() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Form: Parameter Controls */}
         <Card
           title="Forecast Parameters"
           subtitle="Configure temporal, spatial, and weather conditions"
         >
           <div className="space-y-4">
-            {/* Road Segment Selector */}
             <div>
               <label className="text-xs font-bold text-neutral-700 block mb-1.5">
                 Target Road Corridor
@@ -188,7 +184,6 @@ export default function Predict() {
               </select>
             </div>
 
-            {/* Time & Date */}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="flex items-center justify-between mb-1">
@@ -238,7 +233,6 @@ export default function Predict() {
               </div>
             </div>
 
-            {/* Quick Time Presets */}
             <div>
               <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block mb-1.5">
                 Rush Hour & Schedule Presets
@@ -295,7 +289,6 @@ export default function Predict() {
               </div>
             </div>
 
-            {/* Weather & Temperature */}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-bold text-neutral-600 block mb-1">Weather</label>
@@ -328,7 +321,6 @@ export default function Predict() {
               </div>
             </div>
 
-            {/* Weather Simulation Quick Chips */}
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -368,7 +360,6 @@ export default function Predict() {
               </button>
             </div>
 
-            {/* Accident Toggle - Red Accent */}
             <div className="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-between">
               <div>
                 <span className="text-xs font-bold text-neutral-900 block">Accident Reported?</span>
@@ -387,7 +378,6 @@ export default function Predict() {
               </button>
             </div>
 
-            {/* Run Prediction Button - Vibrant EMERALD GREEN */}
             <Button
               onClick={handlePredict}
               disabled={loading}
@@ -400,11 +390,9 @@ export default function Predict() {
           </div>
         </Card>
 
-        {/* Right 2 Columns: Prediction Results & Explanations */}
         <div className="lg:col-span-2 space-y-6">
           {prediction && (
             <>
-              {/* Primary Output Metric Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card>
                   <span className="text-neutral-500 text-xs font-bold block mb-2">Traffic Severity</span>
@@ -450,7 +438,6 @@ export default function Predict() {
                 </Card>
               </div>
 
-              {/* Sat ML Class Probability Breakdown */}
               {liveDetails?.probabilities && (
                 <Card
                   title="ML Traffic Classification Distribution"
@@ -484,7 +471,6 @@ export default function Predict() {
                 </Card>
               )}
 
-              {/* Historical vs Predicted Benchmark Bar Chart */}
               <Card
                 title={`Speed Degradation Analysis (${prediction.road_name})`}
                 subtitle="Free-flow speed limit benchmark vs Historical average vs ML predicted velocity"
@@ -514,7 +500,6 @@ export default function Predict() {
                 </div>
               </Card>
 
-              {/* Explainability Breakdown */}
               <Card
                 title="Model Feature Impact Factors"
                 subtitle="Decomposition of influential covariates driving the prediction"

@@ -31,16 +31,14 @@ class TestMLPrediction(unittest.TestCase):
             road_length=10.0,
             max_speed=100.0,
             weather="Clear",
-            departure_time=datetime.datetime(2026, 9, 29, 8, 30) # Monday 8:30am rush
+            departure_time=datetime.datetime(2026, 9, 29, 8, 30)
         )
         self.assertIn("predicted_speed_kmh", pred)
         self.assertIn("predicted_travel_time_min", pred)
         self.assertIn("traffic_level", pred)
         
-        # Verify continuous numerical bounds
         self.assertGreater(pred["predicted_speed_kmh"], 10.0)
         self.assertLessEqual(pred["predicted_speed_kmh"], 100.0)
-        # Travel time must be (10 km / speed) * 60
         expected_time = (10.0 / pred["predicted_speed_kmh"]) * 60.0
         self.assertAlmostEqual(pred["predicted_travel_time_min"], expected_time, places=1)
 
@@ -59,7 +57,6 @@ class TestMLPrediction(unittest.TestCase):
             max_speed=60.0,
             has_accident=True
         )
-        # Accident must drastically decrease speed and increase travel time
         self.assertLess(pred_accident["predicted_speed_kmh"], pred_normal["predicted_speed_kmh"])
         self.assertGreater(pred_accident["predicted_travel_time_min"], pred_normal["predicted_travel_time_min"])
 

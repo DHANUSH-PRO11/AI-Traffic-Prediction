@@ -1,17 +1,3 @@
-"""
-app.py
-------
-Flask Application — Smart Traffic Finder (Tamil Nadu)
-Endpoints:
-    POST   /route         — Find best route between two locations
-    POST   /predict       — Predict traffic for given features
-    POST   /predict-live  — Live ML prediction with confidence & probabilities
-    GET    /history       — Fetch route search history
-    DELETE /history       — Clear search history
-    GET    /analytics     — Dataset stats and ML model evaluation metrics
-    GET    /weather       — Get weather for a location or lat/lon
-"""
-
 import os
 import sys
 
@@ -38,13 +24,13 @@ try:
         get_osmnx_graph,
     )
 except ImportError:
-    from config import FESTIVAL_CSV, DEBUG, MODELS_DIR  # type: ignore
-    from weather import get_weather  # type: ignore
-    from predict import predict_traffic, predict_traffic_details  # type: ignore
-    from dijkstra import find_best_route  # type: ignore
-    from database import save_history, save_prediction, get_history, clear_history  # type: ignore
-    from graph_loader import geocode_location  # type: ignore
-    from osmnx_manager import (  # type: ignore
+    from config import FESTIVAL_CSV, DEBUG, MODELS_DIR
+    from weather import get_weather
+    from predict import predict_traffic, predict_traffic_details
+    from dijkstra import find_best_route
+    from database import save_history, save_prediction, get_history, clear_history
+    from graph_loader import geocode_location
+    from osmnx_manager import (
         get_osmnx_features,
         get_osmnx_datasets_summary,
         get_osmnx_graph,
@@ -53,11 +39,7 @@ except ImportError:
 app = Flask(__name__, template_folder="templates", static_folder="static")
 CORS(app)
 
-
-# ── Festival helper ───────────────────────────────────────────────────────────
-
 def _is_festival(dt: datetime.datetime) -> int:
-    """Return 1 if the given date is a festival day, else 0."""
     try:
         if os.path.exists(FESTIVAL_CSV):
             df = pd.read_csv(FESTIVAL_CSV)
@@ -68,9 +50,6 @@ def _is_festival(dt: datetime.datetime) -> int:
     except Exception:
         pass
     return 0
-
-
-# ── Page routes ───────────────────────────────────────────────────────────────
 
 @app.route("/")
 def index():
@@ -88,15 +67,8 @@ def about():
 def result():
     return render_template("result.html")
 
-
-# ── API: POST /route ──────────────────────────────────────────────────────────
-
 @app.route("/route", methods=["POST"])
 def route():
-    """
-    Body (JSON): { "source": "Chennai", "destination": "Coimbatore" }
-    Returns: distance_km, travel_time_min, traffic, weather, coordinates, road_type
-    """
     body = request.get_json(silent=True) or {}
     source = (body.get("source") or "").strip()
     destination = (body.get("destination") or "").strip()
@@ -112,7 +84,6 @@ def route():
     except Exception as exc:
         return jsonify({"error": f"Routing failed: {exc}"}), 500
 
-    # Persist to history
     save_history(
         source=result_data["source"],
         destination=result_data["destination"],
@@ -123,12 +94,8 @@ def route():
 
     return jsonify(result_data)
 
-
-# ── API: POST /predict ────────────────────────────────────────────────────────
-
 @app.route("/predict", methods=["POST"])
 def predict():
-    """Predict traffic level for raw features."""
     body = request.get_json(silent=True) or {}
 
     now = datetime.datetime.now()
@@ -147,15 +114,8 @@ def predict():
 
     return jsonify({"traffic": traffic, "features": features})
 
-
-# ── API: POST /predict-live ───────────────────────────────────────────────────
-
 @app.route("/predict-live", methods=["POST"])
 def predict_live():
-    """
-    Interactive ML prediction tool returning full class probability breakdown,
-    confidence score, and traffic multiplier.
-    """
     body = request.get_json(silent=True) or {}
     now = datetime.datetime.now()
 
@@ -181,9 +141,6 @@ def predict_live():
         "probabilities": details["probabilities"]
     })
 
-
-# ── API: GET /history & DELETE /history ───────────────────────────────────────
-
 @app.route("/history", methods=["GET", "DELETE"])
 def history():
     if request.method == "DELETE":
@@ -194,12 +151,8 @@ def history():
     records = get_history(limit)
     return jsonify({"history": records, "count": len(records)})
 
-
-# ── API: GET /analytics ───────────────────────────────────────────────────────
-
 @app.route("/analytics", methods=["GET"])
 def analytics():
-    """Return model evaluation metrics, dataset statistics, and feature importances."""
     meta_path = os.path.join(MODELS_DIR, "model_metadata.json")
     if os.path.exists(meta_path):
         try:
@@ -224,12 +177,8 @@ def analytics():
         "class_distribution": {"Medium": 1149, "Heavy": 1120, "Low": 547, "Very Heavy": 184}
     })
 
-
-# ── API: GET /weather ─────────────────────────────────────────────────────────
-
 @app.route("/weather", methods=["GET"])
 def weather():
-    """Query params: place (str) OR lat + lon (floats)"""
     place = request.args.get("place", "").strip()
     lat   = request.args.get("lat")
     lon   = request.args.get("lon")
@@ -247,26 +196,16 @@ def weather():
 
     return jsonify(data)
 
-
-# ── API: OSMnx Datasets ───────────────────────────────────────────────────────
-
 @app.route("/api/osmnx/datasets", methods=["GET"])
 def osmnx_datasets_summary():
-    """Return summary metadata of all downloaded/cached OSMnx datasets."""
     try:
         summary = get_osmnx_datasets_summary()
         return jsonify(summary)
     except Exception as exc:
         return jsonify({"error": f"Failed to get OSMnx datasets summary: {exc}"}), 500
 
-
 @app.route("/api/osmnx/features", methods=["GET"])
 def osmnx_features():
-    """
-    Query params:
-        type: traffic_signals | fuel_stations | toll_booths | speed_cameras | bus_stops | hospitals | parking
-        place: place string (optional, defaults to Tamil Nadu, India)
-    """
     feature_type = request.args.get("type", "traffic_signals").strip()
     place        = request.args.get("place", "Tamil Nadu, India").strip()
 
@@ -282,13 +221,8 @@ def osmnx_features():
     except Exception as exc:
         return jsonify({"error": f"Failed to fetch OSMnx features: {exc}"}), 500
 
-
 @app.route("/api/osmnx/download", methods=["POST"])
 def osmnx_download():
-    """
-    Trigger on-demand fetch of OSMnx road network graph or spatial feature set.
-    Body (JSON): { "place": "Chennai, India", "feature_type": "traffic_signals", "network_type": "drive" }
-    """
     body = request.get_json(silent=True) or {}
     place = (body.get("place") or "Tamil Nadu, India").strip()
     feature_type = (body.get("feature_type") or "traffic_signals").strip()
@@ -309,9 +243,6 @@ def osmnx_download():
         })
     except Exception as exc:
         return jsonify({"error": f"OSMnx fetch failed: {exc}"}), 500
-
-
-# ── Entry point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     app.run(debug=DEBUG, host="0.0.0.0", port=5000, use_reloader=False)

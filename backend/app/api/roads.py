@@ -9,9 +9,6 @@ router = APIRouter(prefix="/roads", tags=["Road Network"])
 
 @router.get("/")
 def get_all_roads():
-    """
-    Returns all road segments with current dynamic travel time and speed attributes.
-    """
     segments = []
     for road_id, edge in traffic_service.graph.edges_by_id.items():
         segments.append({
@@ -32,9 +29,6 @@ def get_all_roads():
 
 @router.get("/nodes")
 def get_network_nodes():
-    """
-    Returns all navigable road network nodes with coordinates.
-    """
     return list(traffic_service.nodes_dict.values())
 
 @router.get("/{road_id}")

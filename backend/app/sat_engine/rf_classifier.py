@@ -1,18 +1,9 @@
-"""
-rf_classifier.py
-----------------
-High-performance pure-Python/NumPy Random Forest Classifier for multiclass traffic prediction.
-Eliminates external C-extension/DLL dependencies blocked by Windows Application Control policies.
-Provides full scikit-learn compatible interface: fit, predict, predict_proba, and feature_importances_.
-"""
-
 import os
 import json
 import joblib
 import numpy as np
 import pandas as pd
 from typing import List, Dict, Any, Optional, Tuple, Union
-
 
 class DecisionTreeNode:
     def __init__(
@@ -59,7 +50,6 @@ class DecisionTreeNode:
         if data.get("right"):
             node.right = cls.from_dict(data["right"])
         return node
-
 
 class DecisionTreeClassifier:
     def __init__(
@@ -108,7 +98,6 @@ class DecisionTreeClassifier:
         if depth >= self.max_depth or n_samples < self.min_samples_split or len(unique_classes) <= 1:
             return DecisionTreeNode(probabilities=self._leaf_probs(y))
 
-        # Select random subset of features if configured
         feat_indices = np.arange(n_features)
         if self.max_features and self.max_features < n_features:
             feat_indices = rng.choice(feat_indices, size=self.max_features, replace=False)
@@ -120,7 +109,6 @@ class DecisionTreeClassifier:
 
         for f in feat_indices:
             x_col = X[:, f]
-            # Use percentiles / unique values for fast threshold search
             vals = np.unique(x_col)
             if len(vals) <= 1:
                 continue
@@ -176,12 +164,7 @@ class DecisionTreeClassifier:
             return node.probabilities
         return np.ones(self.n_classes) / self.n_classes
 
-
 class PureRandomForestClassifier:
-    """
-    NumPy-accelerated Random Forest Classifier.
-    Fully compatible drop-in replacement for sklearn.ensemble.RandomForestClassifier.
-    """
     def __init__(
         self,
         n_estimators: int = 35,
@@ -222,7 +205,6 @@ class PureRandomForestClassifier:
         accum_importances = np.zeros(n_features)
 
         for _ in range(self.n_estimators):
-            # Bootstrap sample
             boot_idx = rng.choice(n_samples, size=n_samples, replace=True)
             X_boot = X_arr[boot_idx]
             y_boot = y_arr[boot_idx]
@@ -254,7 +236,6 @@ class PureRandomForestClassifier:
             X_arr = np.asarray(X, dtype=float)
 
         if len(self.trees) == 0:
-            # Fallback uniform
             return np.ones((X_arr.shape[0], self.n_classes_)) / self.n_classes_
 
         all_tree_probs = []
@@ -262,7 +243,6 @@ class PureRandomForestClassifier:
             tree_probs = np.array([tree.predict_row_proba(x) for x in X_arr])
             all_tree_probs.append(tree_probs)
 
-        # Average probabilities across trees
         avg_probs = np.mean(all_tree_probs, axis=0)
         return avg_probs
 
@@ -271,7 +251,6 @@ class PureRandomForestClassifier:
         return np.argmax(probs, axis=1)
 
     def save(self, filepath: str):
-        """Save entire model structure to disk using joblib or JSON."""
         model_data = {
             "n_estimators": self.n_estimators,
             "max_depth": self.max_depth,
@@ -298,7 +277,6 @@ class PureRandomForestClassifier:
     @classmethod
     def load(cls, filepath: str) -> "PureRandomForestClassifier":
         model_data = joblib.load(filepath)
-        # If model_data is an instance (pickled object), return it directly
         if isinstance(model_data, cls):
             return model_data
 

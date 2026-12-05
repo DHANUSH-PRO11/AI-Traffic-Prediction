@@ -14,8 +14,6 @@ body {
   background-color: #10b981;
   color: #ffffff;
 }
-
-/* Crisp White Card & Panel System with Zero Blue */
 .white-panel {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -31,8 +29,6 @@ body {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
 }
-
-/* Glass panel alias pointing to crisp white */
 .glass-panel {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -42,8 +38,6 @@ body {
   border-color: #10b981;
   box-shadow: 0 8px 16px -4px rgba(16, 185, 129, 0.12);
 }
-
-/* Glow effects strictly using Emerald Green and Red */
 .glow-emerald {
   box-shadow: 0 0 15px -2px rgba(16, 185, 129, 0.35);
 }
@@ -53,8 +47,6 @@ body {
 .glow-amber {
   box-shadow: 0 0 15px -2px rgba(245, 158, 11, 0.25);
 }
-
-/* Clean Neutral Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -69,8 +61,6 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #10b981;
 }
-
-/* Leaflet clean light map styling */
 .leaflet-container {
   background: #f8fafc !important;
   font-family: inherit;

@@ -1,8 +1,3 @@
-"""
-Data Preprocessing & Feature Engineering Script.
-Loads raw traffic observations, cleans anomalies, computes cyclical temporal embeddings,
-road-type encodings, and rolling baseline statistics, then outputs the processed feature set.
-"""
 import os
 import sys
 import csv
@@ -19,7 +14,7 @@ for p in (BASE_DIR, BACKEND_DIR):
 try:
     from backend.app.ml.feature_pipeline import FEATURE_NAMES, ROAD_TYPES, WEATHER_CONDITIONS
 except ImportError:
-    from app.ml.feature_pipeline import FEATURE_NAMES, ROAD_TYPES, WEATHER_CONDITIONS  # type: ignore
+    from app.ml.feature_pipeline import FEATURE_NAMES, ROAD_TYPES, WEATHER_CONDITIONS
 
 ROAD_TYPE_MAP = {rt: idx for idx, rt in enumerate(ROAD_TYPES)}
 WEATHER_MAP = {wc: idx for idx, wc in enumerate(WEATHER_CONDITIONS)}
@@ -44,10 +39,8 @@ def preprocess_traffic_dataset(input_csv: str, output_csv: str, report_json: str
     anomalies_filtered = 0
     missing_imputed = 0
 
-    # Process each record
     for row in records:
         try:
-            # 1. Parse timestamps and handle cyclical time features
             dt_str = row.get("timestamp", "")
             try:
                 dt = datetime.datetime.fromisoformat(dt_str)
@@ -61,11 +54,9 @@ def preprocess_traffic_dataset(input_csv: str, output_csv: str, report_json: str
             hour_cos = math.cos(2.0 * math.pi * hour / 24.0)
             is_weekend = 1.0 if day_of_week >= 5 else 0.0
 
-            # 2. Road properties & numerical hygiene
             speed_limit = float(row.get("speed_limit", 65.0))
             raw_speed = float(row.get("speed", 50.0))
             if raw_speed < 1.0 or raw_speed > 160.0:
-                # Anomaly detected: clamp to physical corridor boundaries
                 anomalies_filtered += 1
                 raw_speed = max(5.0, min(140.0, raw_speed))
 
@@ -77,11 +68,9 @@ def preprocess_traffic_dataset(input_csv: str, output_csv: str, report_json: str
             has_accident = float(row.get("has_accident", 0.0))
             road_type = row.get("road_type", "arterial")
 
-            # 3. Categorical encoding
             road_type_enc = float(ROAD_TYPE_MAP.get(road_type.lower(), 1.0))
             weather_enc = float(WEATHER_MAP.get(weather, 0.0))
 
-            # 4. Computed targets
             travel_time_min = (length_km / max(raw_speed, 1.0)) * 60.0
             volume_vph = float(row.get("volume", 1200.0))
 
@@ -112,10 +101,8 @@ def preprocess_traffic_dataset(input_csv: str, output_csv: str, report_json: str
             missing_imputed += 1
             continue
 
-    # Ensure output directories exist
     os.makedirs(os.path.dirname(output_csv), exist_ok=True)
 
-    # Write cleaned and engineered dataset
     fieldnames = list(processed_rows[0].keys())
     with open(output_csv, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -124,7 +111,6 @@ def preprocess_traffic_dataset(input_csv: str, output_csv: str, report_json: str
 
     print(f"Processed dataset saved to: {output_csv} ({len(processed_rows)} valid rows)")
 
-    # Generate processing summary report
     summary = {
         "source_dataset": input_csv,
         "processed_dataset": output_csv,

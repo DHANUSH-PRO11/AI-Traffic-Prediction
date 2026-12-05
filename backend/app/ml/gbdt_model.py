@@ -1,8 +1,3 @@
-"""
-Custom Gradient Boosted Decision Tree Regressor for continuous speed & travel time prediction.
-Vectorized with NumPy for fast training and instant inference without external C-extensions.
-Supports exact feature importance calculation, time-series splitting, and JSON/Joblib persistence.
-"""
 import json
 import math
 import numpy as np
@@ -54,7 +49,6 @@ class DecisionTreeNode:
             node.right = cls.from_dict(data["right"])
         return node
 
-
 class RegressionTree:
     def __init__(self, max_depth: int = 4, min_samples_split: int = 10):
         self.max_depth = max_depth
@@ -76,7 +70,6 @@ class RegressionTree:
         if best_gain <= 1e-6 or best_feat is None:
             return DecisionTreeNode(value=float(np.mean(y)))
 
-        # Split
         left_mask = X[:, best_feat] <= best_thresh
         right_mask = np.logical_not(left_mask)
 
@@ -103,10 +96,8 @@ class RegressionTree:
         best_feat = None
         best_thresh = None
 
-        # Sample features or inspect each
         for f in range(n_features):
             values = X[:, f]
-            # Select up to 15 quantile candidate thresholds for efficiency
             quantiles = np.quantile(values, np.linspace(0.05, 0.95, 10))
             unique_thresholds = np.unique(quantiles)
 
@@ -143,11 +134,7 @@ class RegressionTree:
             return self._predict_sample(sample, node.left)
         return self._predict_sample(sample, node.right)
 
-
 class GradientBoostedTrafficRegressor:
-    """
-    Gradient Boosted Regression Trees for Traffic Speed & Travel Time Prediction.
-    """
     def __init__(self, n_estimators: int = 35, learning_rate: float = 0.15, max_depth: int = 4):
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
@@ -165,21 +152,17 @@ class GradientBoostedTrafficRegressor:
         feature_importance_raw = {i: 0.0 for i in range(len(feature_names))}
 
         for i in range(self.n_estimators):
-            # Compute negative gradient (residuals for MSE loss)
             residuals = y - y_pred
             tree = RegressionTree(max_depth=self.max_depth, min_samples_split=12)
             tree.fit(X, residuals)
             
-            # Update predictions
             update = tree.predict(X)
             y_pred += self.learning_rate * update
             self.trees.append(tree)
 
-            # Accumulate importances
             for feat_idx, imp in tree.feature_importances_accum.items():
                 feature_importance_raw[feat_idx] += imp
 
-        # Normalize feature importances to percentage (0.0 to 1.0)
         total_imp = sum(feature_importance_raw.values()) + 1e-9
         self.feature_importances_ = {
             self.feature_names[i]: round(feature_importance_raw[i] / total_imp, 4)

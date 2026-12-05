@@ -2,7 +2,6 @@ import math
 from typing import Dict, List, Any, Optional
 
 def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calculates great-circle distance between two points in kilometers."""
     R = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
@@ -12,13 +11,10 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
 
 class RoadNetworkGraph:
     def __init__(self):
-        # Nodes: {node_id: {"name": str, "lat": float, "lng": float}}
         self.nodes: Dict[str, Dict[str, Any]] = {}
-        # Edges (adjacency list): {from_node: [Edge, ...]}
         self.adjacency: Dict[str, List[Dict[str, Any]]] = {}
-        # Map of road_id to edge definition
         self.edges_by_id: Dict[str, Dict[str, Any]] = {}
-        self.max_system_speed: float = 105.0 # Max possible speed in km/h for A* admissible heuristic
+        self.max_system_speed: float = 105.0
 
     def add_node(self, node_id: str, name: str, lat: float, lng: float):
         self.nodes[node_id] = {
@@ -55,7 +51,6 @@ class RoadNetworkGraph:
             "max_speed": max_speed,
             "geometry": geometry,
             "base_lanes": base_lanes,
-            # Dynamic attributes updated by ML predictor or incidents
             "predicted_speed": max_speed * 0.8,
             "predicted_travel_time": (length / (max_speed * 0.8)) * 60.0,
             "traffic_level": "LOW",

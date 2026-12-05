@@ -11,23 +11,14 @@ router = APIRouter(prefix="/traffic", tags=["Traffic & Predictions"])
 
 @router.get("/current")
 def get_current_traffic():
-    """
-    Returns live system-wide traffic conditions, average speed, congestion distribution,
-    road segments with geo-coordinates, and active incidents.
-    """
     return traffic_service.get_network_overview()
 
 @router.get("/history")
 def get_traffic_history():
-    """
-    Returns 24-hour historical traffic volume and speed trends for charts.
-    """
     now = datetime.datetime.now()
     hourly_data = []
     
-    # Generate 24-hour cyclical traffic pattern
     for h in range(24):
-        # Rush hours
         is_rush = (7 <= h <= 9) or (16 <= h <= 19)
         base_vol = 3200 if is_rush else (1100 if h < 6 else 2200)
         base_spd = 32.5 if is_rush else (68.0 if h < 6 else 48.0)
@@ -48,9 +39,6 @@ def get_traffic_history():
 
 @router.post("/predict", response_model=SegmentPredictionOutput)
 def predict_segment_traffic(req: PredictionInteractiveRequest):
-    """
-    Runs ML model inference on a specific road segment with custom weather, date, time, and incident state.
-    """
     seg = traffic_service.segments_dict.get(req.road_id)
     if not seg:
         raise HTTPException(status_code=404, detail=f"Road segment '{req.road_id}' not found.")

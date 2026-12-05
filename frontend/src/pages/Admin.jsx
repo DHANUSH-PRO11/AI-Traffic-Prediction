@@ -19,17 +19,14 @@ export default function Admin() {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Simulation form
   const [selectedRoadId, setSelectedRoadId] = useState('');
   const [severity, setSeverity] = useState('HIGH');
   const [description, setDescription] = useState('Multi-vehicle collision blocking two lanes');
   const [simulating, setSimulating] = useState(false);
 
-  // Retraining state
   const [retraining, setRetraining] = useState(false);
   const [retrainResult, setRetrainResult] = useState(null);
 
-  // Upload mock state
   const [uploadedFile, setUploadedFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState('');
 
@@ -119,7 +116,6 @@ export default function Admin() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Title */}
       <SectionHeader
         icon={ShieldAlert}
         title="Admin Incident Control & Retraining Operations"
@@ -138,7 +134,6 @@ export default function Admin() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Incident Simulator Card */}
         <Card
           title="Live Incident Injector"
           subtitle="Inject real-time hazards that dynamically reweight graph routing costs"
@@ -191,7 +186,6 @@ export default function Admin() {
               </div>
             </div>
 
-            {/* Vibrant RED Inject Button */}
             <Button
               type="submit"
               variant="danger"
@@ -204,7 +198,6 @@ export default function Admin() {
             </Button>
           </form>
 
-          {/* Active Incidents List */}
           <div className="pt-4 border-t border-neutral-100 mt-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-neutral-800">
@@ -248,7 +241,6 @@ export default function Admin() {
           </div>
         </Card>
 
-        {/* Continuous Retraining Trigger Card */}
         <Card
           title="Automated Retraining Pipeline"
           subtitle="Compile collected trip feedback, train candidate GBDT, and auto-deploy"
@@ -263,7 +255,6 @@ export default function Admin() {
               Triggering retraining compiles accumulated trip feedback observations, fits an ensemble of decision trees with time-aware splitting, evaluates MAE/RMSE against the current model, and hot-swaps the production version if accuracy is superior.
             </p>
 
-            {/* Vibrant EMERALD GREEN Retraining Button */}
             <Button
               onClick={handleTriggerRetraining}
               disabled={retraining}
@@ -274,7 +265,6 @@ export default function Admin() {
               START CONTINUOUS RETRAINING WORKFLOW
             </Button>
 
-            {/* Retrain Result Card */}
             {retrainResult && (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
@@ -296,7 +286,6 @@ export default function Admin() {
               </div>
             )}
 
-            {/* Dataset Upload Dropzone */}
             <div className="pt-3 border-t border-neutral-100">
               <span className="text-xs font-bold text-neutral-700 block mb-2">
                 Ingest External Telematics (CSV / Parquet / JSON)

@@ -13,10 +13,6 @@ from app.main import app
 
 client = TestClient(app)
 
-# ---------------------------------------------------------------------------
-# Stub factory — returns a realistic fake sat-engine response so that
-# test_route_calculation never touches OSRM / Nominatim / Open-Meteo.
-# ---------------------------------------------------------------------------
 def _fake_find_best_route(src_name: str, dst_name: str, vehicle_type: str = "car") -> dict:
     return {
         "routes": [
@@ -136,7 +132,6 @@ class TestAPIEndpoints(unittest.TestCase):
     def test_accidents_workflow(self):
         from app.services.traffic_service import traffic_service
         road_id = list(traffic_service.segments_dict.keys())[0]
-        # Report
         res_post = client.post("/api/accidents/", json={
             "road_id": road_id,
             "severity": "HIGH",
@@ -144,12 +139,10 @@ class TestAPIEndpoints(unittest.TestCase):
         })
         self.assertEqual(res_post.status_code, 200)
 
-        # Get active
         res_get = client.get("/api/accidents/")
         self.assertEqual(res_get.status_code, 200)
         self.assertTrue(any(a["road_id"] == road_id for a in res_get.json()))
 
-        # Resolve
         res_del = client.delete(f"/api/accidents/{road_id}")
         self.assertEqual(res_del.status_code, 200)
 
@@ -207,7 +200,6 @@ class TestAPIEndpoints(unittest.TestCase):
         self.assertEqual(res_up.status_code, 200)
 
     def test_auth_flow(self):
-        # 1. Login with seeded admin
         res_login = client.post("/api/auth/login", json={
             "email": "admin@traffic.ai",
             "password": "admin123"
@@ -217,7 +209,6 @@ class TestAPIEndpoints(unittest.TestCase):
         self.assertIn("access_token", data)
         self.assertEqual(data["user"]["email"], "admin@traffic.ai")
 
-        # 2. Register a new user
         unique_email = f"test_{os.getpid()}@traffic.ai"
         res_reg = client.post("/api/auth/register", json={
             "name": "Audit Test User",
@@ -229,7 +220,6 @@ class TestAPIEndpoints(unittest.TestCase):
         self.assertIn("access_token", reg_data)
         self.assertEqual(reg_data["user"]["email"], unique_email)
 
-        # 3. Duplicate register should fail with 400
         res_dup = client.post("/api/auth/register", json={
             "name": "Duplicate User",
             "email": unique_email,

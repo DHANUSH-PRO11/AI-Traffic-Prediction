@@ -16,7 +16,6 @@ def init_database():
     db: Session = SessionLocal()
 
     try:
-        # Check if users exist
         if db.query(User).count() == 0:
             print("[DB Init] Seeding default users...")
             admin_user = User(
@@ -36,7 +35,6 @@ def init_database():
             db.add_all([admin_user, demo_user])
             db.commit()
 
-        # Check if road segments exist
         raw_candidates = [
             os.path.abspath(os.path.join(os.path.dirname(__file__), "../../ml/data/raw")),
             os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../ml/data/raw")),
@@ -68,7 +66,6 @@ def init_database():
                 db.add(db_seg)
             db.commit()
 
-        # Check if active model exists
         if db.query(ModelVersion).count() == 0:
             print("[DB Init] Registering initial ML model version...")
             meta_path = os.path.join(settings.MODEL_DIR, "active_model_meta.json")
@@ -96,7 +93,6 @@ def init_database():
             db.add(mv)
             db.commit()
 
-        # Seed sample recent trips if empty
         if db.query(UserTrip).count() == 0:
             print("[DB Init] Seeding initial sample trips...")
             sample_trip = UserTrip(

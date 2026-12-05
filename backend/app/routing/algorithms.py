@@ -3,17 +3,11 @@ from typing import Dict, List, Any, Optional, Tuple, Set
 from app.routing.graph import RoadNetworkGraph, haversine_distance
 
 def heuristic_travel_time(node_id: str, dest_node_id: str, graph: RoadNetworkGraph) -> float:
-    """
-    Admissible A* heuristic:
-    Haversine distance (km) / maximum network permissible speed (km/h) * 60 minutes.
-    Since speed <= max_system_speed on all roads, this never overestimates the actual remaining travel time.
-    """
     curr = graph.get_node(node_id)
     dest = graph.get_node(dest_node_id)
     if not curr or not dest:
         return 0.0
     dist_km = haversine_distance(curr["lat"], curr["lng"], dest["lat"], dest["lng"])
-    # in minutes:
     return (dist_km / graph.max_system_speed) * 60.0
 
 def dijkstra_shortest_path(
@@ -22,9 +16,6 @@ def dijkstra_shortest_path(
     dest_node: str,
     edge_penalties: Optional[Dict[str, float]] = None
 ) -> Optional[Dict[str, Any]]:
-    """
-    Dijkstra pathfinding where edge weight is predicted travel time.
-    """
     return run_pathfinding(graph, start_node, dest_node, algorithm="Dijkstra", edge_penalties=edge_penalties)
 
 def astar_shortest_path(
@@ -33,9 +24,6 @@ def astar_shortest_path(
     dest_node: str,
     edge_penalties: Optional[Dict[str, float]] = None
 ) -> Optional[Dict[str, Any]]:
-    """
-    A* pathfinding where edge weight is predicted travel time with admissible Euclidean/Haversine heuristic.
-    """
     return run_pathfinding(graph, start_node, dest_node, algorithm="A*", edge_penalties=edge_penalties)
 
 def run_pathfinding(
@@ -50,14 +38,11 @@ def run_pathfinding(
 
     penalties = edge_penalties or {}
 
-    # Priority queue stores: (f_score, g_score, current_node, path_segments)
-    # where f_score = g_score for Dijkstra, or g_score + h for A*
     h_start = heuristic_travel_time(start_node, dest_node, graph) if algorithm == "A*" else 0.0
     queue: List[Tuple[float, float, str, List[Dict[str, Any]]]] = [
         (h_start, 0.0, start_node, [])
     ]
     
-    # Best g_score (accumulated travel time) to each node
     best_g: Dict[str, float] = {start_node: 0.0}
     visited: Set[str] = set()
 
@@ -75,12 +60,9 @@ def run_pathfinding(
             next_node = edge["end_node"]
             road_id = edge["road_id"]
 
-            # Edge weight = predicted travel time (in minutes)
-            # Include dynamic penalties (for alternative route calculation or severe incidents)
             base_travel_time = edge.get("predicted_travel_time", (edge["length"] / edge["max_speed"]) * 60.0)
             penalty_multiplier = penalties.get(road_id, 1.0)
             
-            # If edge has active incident, add delay penalty
             if edge.get("has_incident", False):
                 incident_sev = edge.get("incident_severity", "MEDIUM")
                 severity_mult = {"LOW": 1.4, "MEDIUM": 2.2, "HIGH": 3.8, "SEVERE": 5.5}.get(incident_sev, 2.0)
@@ -151,7 +133,6 @@ def assemble_route_result(
             "incident_description": edge.get("incident_description")
         })
 
-    # Overall route congestion level
     if traffic_level_counts.get("SEVERE", 0) > 0:
         overall_level = "SEVERE"
     elif traffic_level_counts.get("HIGH", 0) > 0:
@@ -161,7 +142,6 @@ def assemble_route_result(
     else:
         overall_level = "LOW"
 
-    # Coordinates of nodes along path
     node_coords = []
     for nid in path_nodes:
         n = graph.get_node(nid)
@@ -173,7 +153,7 @@ def assemble_route_result(
         "total_distance_km": round(total_dist, 2),
         "total_travel_time_min": round(total_time, 1),
         "free_flow_travel_time_min": round(free_flow_time, 1),
-        "time_saved_min": 0.0, # Populated by route comparison
+        "time_saved_min": 0.0,
         "overall_traffic_level": overall_level,
         "segments": segment_details,
         "path_nodes": path_nodes,
@@ -187,16 +167,12 @@ def find_primary_and_alternative_routes(
     dest_node: str,
     preferred_algo: str = "A*"
 ) -> Dict[str, Any]:
-    """
-    Calculates the fastest primary route and up to two distinct alternative routes.
-    """
     primary = run_pathfinding(graph, start_node, dest_node, algorithm=preferred_algo)
     if not primary:
         return {"primary": None, "alternatives": []}
 
     used_edges = {seg["road_id"] for seg in primary["segments"]}
     
-    # Alternative 1: Penalize primary edges by 1.7x to find a viable distinct route
     penalties_alt1 = {rid: 1.75 for rid in used_edges}
     alt1 = run_pathfinding(graph, start_node, dest_node, algorithm="A*", edge_penalties=penalties_alt1)
 
@@ -204,7 +180,6 @@ def find_primary_and_alternative_routes(
     if alt1 and alt1["path_nodes"] != primary["path_nodes"]:
         alternatives.append(alt1)
 
-    # Alternative 2: Penalize both primary and alt1 edges
     all_used = set(used_edges)
     if alt1:
         all_used.update({seg["road_id"] for seg in alt1["segments"]})
@@ -212,11 +187,9 @@ def find_primary_and_alternative_routes(
     alt2 = run_pathfinding(graph, start_node, dest_node, algorithm="Dijkstra", edge_penalties=penalties_alt2)
 
     if alt2 and alt2["path_nodes"] != primary["path_nodes"]:
-        # Only add if distinct from alt1 as well
         if not alternatives or alt2["path_nodes"] != alternatives[0]["path_nodes"]:
             alternatives.append(alt2)
 
-    # Calculate time saved against the slowest alternative
     if alternatives:
         slowest_time = max(a["total_travel_time_min"] for a in alternatives)
         time_saved = max(0.0, round(slowest_time - primary["total_travel_time_min"], 1))

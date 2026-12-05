@@ -1,10 +1,3 @@
-"""
-generate_osmnx_datasets.py
----------------------------
-CLI tool to download and generate complete OSMnx spatial datasets for
-Tamil Nadu, saving feature JSON/CSV files and network stats in datasets/osmnx/.
-"""
-
 import os
 import json
 import time

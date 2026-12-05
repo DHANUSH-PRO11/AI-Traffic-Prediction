@@ -7,10 +7,6 @@ router = APIRouter(prefix="/routes", tags=["Routing Engine"])
 
 @router.post("/calculate", response_model=DynamicRerouteResponse)
 def calculate_optimal_route(req: RouteCalculationRequest):
-    """
-    Computes the fastest route using A* or Dijkstra where edge weights equal predicted travel time.
-    Also returns up to two viable alternative routes and estimated time saved.
-    """
     if req.source_node not in traffic_service.nodes_dict:
         raise HTTPException(status_code=400, detail=f"Source node '{req.source_node}' not recognized.")
     if req.destination_node not in traffic_service.nodes_dict:
@@ -18,7 +14,6 @@ def calculate_optimal_route(req: RouteCalculationRequest):
     if req.source_node == req.destination_node:
         raise HTTPException(status_code=400, detail="Source and destination cannot be identical.")
 
-    # Update weather if provided
     if req.weather_condition:
         traffic_service.current_weather["condition"] = req.weather_condition
     if req.temperature:
@@ -40,7 +35,6 @@ def calculate_optimal_route(req: RouteCalculationRequest):
 
     alternatives = route_data["alternatives"]
 
-    # Check if primary or alternatives intersect any incident
     incident_alert = None
     has_incident_on_primary = any(seg.get("has_incident") for seg in primary["segments"])
     if has_incident_on_primary:

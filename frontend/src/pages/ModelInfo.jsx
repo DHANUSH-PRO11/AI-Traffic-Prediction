@@ -69,7 +69,6 @@ export default function ModelInfo() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-6">
-      {/* 1. Header Section */}
       <SectionHeader
         title="Production ML Model Telemetry & Versioning"
         description="Real evaluation metrics and split-importance values extracted directly from the active trained model."
@@ -86,7 +85,6 @@ export default function ModelInfo() {
         }
       />
 
-      {/* 2. Hero Overview Banner - Crisp White */}
       <div className="p-6 rounded-2xl border border-neutral-200 bg-white shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -120,7 +118,6 @@ export default function ModelInfo() {
         </div>
       </div>
 
-      {/* 3. Metrics 4 Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Mean Absolute Error (MAE)"
@@ -153,7 +150,6 @@ export default function ModelInfo() {
         />
       </div>
 
-      {/* 4. Feature Importances Bar Chart */}
       <Card
         title="Active Feature Split Importances"
         subtitle="Empirical split gain percentage calculated directly by the GBDT decision tree ensemble"
@@ -184,7 +180,6 @@ export default function ModelInfo() {
         </div>
       </Card>
 
-      {/* 5. Version History Table */}
       <Card
         title="Model Registry & Release Audit History"
         subtitle="Historical candidate models evaluated and promoted to production"

@@ -1,10 +1,3 @@
-"""
-database.py
------------
-MongoDB database handler with robust in-memory fallback.
-Collections: history, predictions
-"""
-
 import os
 import sys
 _ENGINE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,12 +10,9 @@ from pymongo.errors import ServerSelectionTimeoutError
 try:
     from app.sat_engine.config import MONGO_URI, DB_NAME
 except ImportError:
-    from config import MONGO_URI, DB_NAME  # type: ignore
+    from config import MONGO_URI, DB_NAME
 
 _db = None
-
-
-# ── In-memory stub ────────────────────────────────────────────────────────────
 
 class _StubCursor:
     def __init__(self, data=None):
@@ -61,7 +51,6 @@ class _StubCursor:
     def __getitem__(self, index):
         return self.data[index]
 
-
 class _StubCollection:
     def __init__(self):
         self._store: list[dict] = []
@@ -85,7 +74,6 @@ class _StubCollection:
         self._store.clear()
         return type("DeleteResult", (), {"deleted_count": count})()
 
-
 class _StubDB:
     def __init__(self):
         self._cols: dict[str, _StubCollection] = {}
@@ -100,17 +88,12 @@ class _StubDB:
             raise AttributeError(name)
         return self[name]
 
-
-# ── Connection ────────────────────────────────────────────────────────────────
-
 def get_db():
-    """Return MongoDB db object, or in-memory stub if unreachable."""
     global _db
     if _db is not None:
         return _db
     client = None
     try:
-        # Increase timeout slightly and enable tls/ssl considerations implicitly used by Atlas
         client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
         client.admin.command("ping")
         _db = client[DB_NAME]
@@ -125,12 +108,8 @@ def get_db():
         _db = _StubDB()
     return _db
 
-
-# ── Database Operations ───────────────────────────────────────────────────────
-
 def save_history(source: str, destination: str, prediction: str,
                  distance_km: float, travel_time_min: float):
-    """Insert one route search record into history collection."""
     db = get_db()
     db["history"].insert_one({
         "source":          source,
@@ -141,9 +120,7 @@ def save_history(source: str, destination: str, prediction: str,
         "timestamp":       datetime.datetime.now(),
     })
 
-
 def save_prediction(features: dict, result: str):
-    """Insert one raw traffic prediction record."""
     db = get_db()
     db["predictions"].insert_one({
         "features":  features,
@@ -151,9 +128,7 @@ def save_prediction(features: dict, result: str):
         "timestamp": datetime.datetime.now(),
     })
 
-
 def get_history(limit: int = 100, prediction: str | None = None) -> list[dict]:
-    """Return last `limit` history records, newest first."""
     db = get_db()
     query = {"prediction": prediction} if prediction else {}
     cursor = db["history"].find(query).sort("timestamp", DESCENDING).limit(limit)
@@ -167,9 +142,7 @@ def get_history(limit: int = 100, prediction: str | None = None) -> list[dict]:
         records.append(doc_copy)
     return records
 
-
 def clear_history() -> int:
-    """Clear all records from the history collection."""
     db = get_db()
     res = db["history"].delete_many({})
     return getattr(res, "deleted_count", 0)

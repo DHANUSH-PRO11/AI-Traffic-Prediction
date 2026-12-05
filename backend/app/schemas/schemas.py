@@ -3,7 +3,6 @@ from pydantic.main import BaseModel
 from pydantic import ConfigDict, EmailStr
 from datetime import datetime
 
-# --- Auth Schemas ---
 class UserBase(BaseModel):
     name: str
     email: str
@@ -26,14 +25,12 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: UserResponse
 
-
-# --- Road Segment Schemas ---
 class RoadSegmentBase(BaseModel):
     road_id: str
     road_name: str
     road_type: str
     length: float
-    geometry: List[List[float]]  # [[lng, lat], ...]
+    geometry: List[List[float]]
     max_speed: float
     start_node: str
     end_node: str
@@ -52,8 +49,6 @@ class RoadSegmentResponse(RoadSegmentBase):
     incident_severity: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
-
-# --- Traffic Observation Schemas ---
 class TrafficObservationBase(BaseModel):
     road_id: str
     traffic_volume: float
@@ -66,8 +61,6 @@ class TrafficObservationResponse(TrafficObservationBase):
     timestamp: datetime
     model_config = ConfigDict(from_attributes=True)
 
-
-# --- Weather Schemas ---
 class WeatherObservationBase(BaseModel):
     temperature: float
     rainfall: float
@@ -87,8 +80,6 @@ class WeatherUpdateRequest(BaseModel):
     humidity: float = 65.0
     wind_speed: float = 12.0
 
-
-# --- Accident Schemas ---
 class AccidentBase(BaseModel):
     road_id: str
     severity: str
@@ -111,8 +102,6 @@ class AccidentResponse(AccidentBase):
     road_name: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
-
-# --- Prediction Schemas ---
 class SegmentPredictionInput(BaseModel):
     road_id: str
     departure_time: Optional[datetime] = None
@@ -132,7 +121,7 @@ class SegmentPredictionOutput(BaseModel):
     predicted_speed_kmh: float
     predicted_travel_time_min: float
     predicted_volume_vph: float
-    traffic_level: str  # LOW, MEDIUM, HIGH, SEVERE
+    traffic_level: str
     confidence_score: float
     model_version: str
     timestamp: datetime
@@ -146,13 +135,11 @@ class PredictionInteractiveRequest(BaseModel):
     rainfall: Optional[float] = 0.0
     accident_reported: Optional[bool] = False
 
-
-# --- Routing Schemas ---
 class RouteCalculationRequest(BaseModel):
     source_node: str
     destination_node: str
     departure_time: Optional[datetime] = None
-    algorithm: Optional[str] = "A*"  # "A*" or "Dijkstra"
+    algorithm: Optional[str] = "A*"
     weather_condition: Optional[str] = "Clear"
     temperature: Optional[float] = 25.0
     rainfall: Optional[float] = 0.0
@@ -190,8 +177,6 @@ class DynamicRerouteResponse(BaseModel):
     incident_alert: Optional[str] = None
     time_difference_min: Optional[float] = None
 
-
-# --- User Trip Schemas ---
 class UserTripCreate(BaseModel):
     user_id: Optional[int] = None
     source: str
@@ -215,8 +200,6 @@ class UserTripResponse(BaseModel):
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 
-
-# --- Model Management & Retraining ---
 class ModelMetrics(BaseModel):
     MAE: float
     RMSE: float
@@ -252,8 +235,6 @@ class RetrainResponse(BaseModel):
     deployed: bool
     improvement_percent: float
 
-
-# --- Analytics Schemas ---
 class CongestionDistribution(BaseModel):
     level: str
     percentage: float
@@ -276,8 +257,6 @@ class TrafficAnalyticsResponse(BaseModel):
     busiest_roads: List[Dict[str, Any]]
     fastest_roads: List[Dict[str, Any]]
 
-
-# --- Sat Smart Traffic Schemas ---
 class RouteRequest(BaseModel):
     source: str
     destination: str

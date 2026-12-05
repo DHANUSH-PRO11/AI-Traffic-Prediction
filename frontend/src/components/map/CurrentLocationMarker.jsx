@@ -3,10 +3,6 @@ import { Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import { Navigation2, Radio } from 'lucide-react';
 
-/**
- * Creates a Google Maps-style pulsating blue location dot icon.
- * Includes a pure white border, vivid blue core (#1a73e8), and a subtle animated ping halo.
- */
 const createGoogleMapsLocationIcon = () => {
   return L.divIcon({
     className: 'google-maps-current-location',
@@ -28,11 +24,6 @@ const createGoogleMapsLocationIcon = () => {
 
 const cachedLocationIcon = createGoogleMapsLocationIcon();
 
-/**
- * CurrentLocationMarker
- * Renders the device's real-time position on the Leaflet map with a Google Maps-style blue dot
- * and an accuracy circle corresponding to position.coords.accuracy in meters.
- */
 export default function CurrentLocationMarker({
   latitude,
   longitude,
@@ -48,7 +39,6 @@ export default function CurrentLocationMarker({
 
   return (
     <>
-      {/* Accuracy Uncertainty Circle representing position.coords.accuracy in meters */}
       <Circle
         center={[latitude, longitude]}
         radius={validAccuracy}
@@ -61,7 +51,6 @@ export default function CurrentLocationMarker({
         }}
       />
 
-      {/* Primary Google Maps-style Blue Dot Marker */}
       <Marker
         position={[latitude, longitude]}
         icon={cachedLocationIcon}
@@ -78,7 +67,6 @@ export default function CurrentLocationMarker({
       >
         <Popup className="current-location-popup">
           <div className="p-1 space-y-1.5 min-w-[180px]">
-            {/* Header badge */}
             <div className="flex items-center justify-between border-b border-neutral-100 pb-1">
               <div className="flex items-center gap-1.5 text-blue-600 font-bold text-xs">
                 <Navigation2 className="w-3.5 h-3.5 fill-blue-600" />
@@ -92,14 +80,12 @@ export default function CurrentLocationMarker({
               )}
             </div>
 
-            {/* Resolved address / city if available */}
             {locationName && (
               <div className="text-xs font-semibold text-neutral-800 leading-tight">
                 {locationName}
               </div>
             )}
 
-            {/* Coordinates & Accuracy details */}
             <div className="text-[11px] text-neutral-600 space-y-0.5 font-mono pt-0.5">
               <div>Lat: <span className="font-semibold text-neutral-900">{latitude.toFixed(5)}°</span></div>
               <div>Lng: <span className="font-semibold text-neutral-900">{longitude.toFixed(5)}°</span></div>

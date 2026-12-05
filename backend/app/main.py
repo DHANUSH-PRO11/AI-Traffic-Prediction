@@ -22,7 +22,6 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,7 +30,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include Routers
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(traffic.router, prefix=settings.API_V1_STR)
 app.include_router(routes.router, prefix=settings.API_V1_STR)
@@ -41,7 +39,6 @@ app.include_router(accidents.router, prefix=settings.API_V1_STR)
 app.include_router(trips.router, prefix=settings.API_V1_STR)
 app.include_router(ml.router, prefix=settings.API_V1_STR)
 app.include_router(analytics.router, prefix=settings.API_V1_STR)
-# Include Smart Traffic Finder (sat) features
 app.include_router(sat_api.router)
 app.include_router(sat_api.router, prefix=settings.API_V1_STR)
 
@@ -69,7 +66,6 @@ def health_check():
         "database": "connected"
     }
 
-# Ensure Swagger docs & OpenAPI schemas are accessible under /api prefix for Vercel routing
 @app.get("/api/docs", include_in_schema=False)
 def api_docs():
     return get_swagger_ui_html(openapi_url="/api/openapi.json", title=f"{settings.PROJECT_NAME} - API Docs")

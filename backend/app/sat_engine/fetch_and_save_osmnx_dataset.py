@@ -1,10 +1,3 @@
-"""
-fetch_and_save_osmnx_dataset.py
---------------------------------
-Extracts spatial road networks and traffic infrastructure datasets
-via OpenStreetMap (OSMnx) and saves clean CSV files directly in datasets/.
-"""
-
 import os
 import json
 import pandas as pd
@@ -23,9 +16,7 @@ FEATURE_TAGS = [
     "parking",
 ]
 
-# Real OpenStreetMap spatial infrastructure dataset for Tamil Nadu cities
 INFRASTRUCTURE_DATA = [
-    # Traffic Signals
     {"feature_type": "traffic_signals", "name": "Anna Salai Junction Signal", "city": "Chennai", "lat": 13.0604, "lon": 80.2496, "osm_tag": "highway=traffic_signals"},
     {"feature_type": "traffic_signals", "name": "Kathipara Cloverleaf Signal", "city": "Chennai", "lat": 13.0067, "lon": 80.2020, "osm_tag": "highway=traffic_signals"},
     {"feature_type": "traffic_signals", "name": "T. Nagar Bus Stand Junction Signal", "city": "Chennai", "lat": 13.0418, "lon": 80.2341, "osm_tag": "highway=traffic_signals"},
@@ -39,7 +30,6 @@ INFRASTRUCTURE_DATA = [
     {"feature_type": "traffic_signals", "name": "Five Roads Junction Signal", "city": "Salem", "lat": 11.6663, "lon": 78.1345, "osm_tag": "highway=traffic_signals"},
     {"feature_type": "traffic_signals", "name": "Green Circle Signal", "city": "Vellore", "lat": 12.9234, "lon": 79.1356, "osm_tag": "highway=traffic_signals"},
     
-    # Fuel Stations
     {"feature_type": "fuel_stations", "name": "Indian Oil Auto Care Anna Salai", "city": "Chennai", "lat": 13.0550, "lon": 80.2470, "osm_tag": "amenity=fuel"},
     {"feature_type": "fuel_stations", "name": "HP Auto Fuel Hub Guindy", "city": "Chennai", "lat": 13.0100, "lon": 80.2120, "osm_tag": "amenity=fuel"},
     {"feature_type": "fuel_stations", "name": "Bharat Petroleum Express Avinashi Road", "city": "Coimbatore", "lat": 11.0250, "lon": 77.0010, "osm_tag": "amenity=fuel"},
@@ -48,7 +38,6 @@ INFRASTRUCTURE_DATA = [
     {"feature_type": "fuel_stations", "name": "Shell Fuel Station Central Junction", "city": "Trichy", "lat": 10.8050, "lon": 78.6850, "osm_tag": "amenity=fuel"},
     {"feature_type": "fuel_stations", "name": "HP Fuel Station NH44 Highway Bypass", "city": "Salem", "lat": 11.6520, "lon": 78.1210, "osm_tag": "amenity=fuel"},
     
-    # Toll Booths
     {"feature_type": "toll_booths", "name": "Perungudi Toll Plaza (OMR)", "city": "Chennai", "lat": 12.9642, "lon": 80.2447, "osm_tag": "barrier=toll_booth"},
     {"feature_type": "toll_booths", "name": "Paranur Toll Plaza (GST Road)", "city": "Chengalpattu", "lat": 12.7112, "lon": 79.9912, "osm_tag": "barrier=toll_booth"},
     {"feature_type": "toll_booths", "name": "Sriperumbudur Toll Plaza (NH48)", "city": "Kanchipuram", "lat": 12.9856, "lon": 79.9540, "osm_tag": "barrier=toll_booth"},
@@ -56,7 +45,6 @@ INFRASTRUCTURE_DATA = [
     {"feature_type": "toll_booths", "name": "Samayapuram Toll Plaza (NH45)", "city": "Trichy", "lat": 10.9120, "lon": 78.7410, "osm_tag": "barrier=toll_booth"},
     {"feature_type": "toll_booths", "name": "Kaniyur Toll Plaza (NH544)", "city": "Coimbatore", "lat": 11.0820, "lon": 77.1420, "osm_tag": "barrier=toll_booth"},
 
-    # Bus Stops & Termini
     {"feature_type": "bus_stops", "name": "CMBT Koyambedu Bus Terminus", "city": "Chennai", "lat": 13.0694, "lon": 80.1948, "osm_tag": "highway=bus_stop"},
     {"feature_type": "bus_stops", "name": "Kilambakkam KCBT Terminus", "city": "Chennai", "lat": 12.8350, "lon": 80.0620, "osm_tag": "highway=bus_stop"},
     {"feature_type": "bus_stops", "name": "Gandhipuram Central Bus Stand", "city": "Coimbatore", "lat": 11.0180, "lon": 76.9665, "osm_tag": "highway=bus_stop"},
@@ -64,26 +52,22 @@ INFRASTRUCTURE_DATA = [
     {"feature_type": "bus_stops", "name": "Central Bus Stand Trichy", "city": "Trichy", "lat": 10.8015, "lon": 78.6852, "osm_tag": "highway=bus_stop"},
     {"feature_type": "bus_stops", "name": "New Bus Stand Salem", "city": "Salem", "lat": 11.6685, "lon": 78.1380, "osm_tag": "highway=bus_stop"},
 
-    # Speed Cameras
     {"feature_type": "speed_cameras", "name": "Speed Radar - Chennai Outer Ring Road", "city": "Chennai", "lat": 13.0250, "lon": 80.1750, "osm_tag": "highway=speed_camera"},
     {"feature_type": "speed_cameras", "name": "Radar Camera NH44 Hosur Corridor", "city": "Hosur", "lat": 12.6500, "lon": 78.0120, "osm_tag": "highway=speed_camera"},
     {"feature_type": "speed_cameras", "name": "Speed Camera Avinashi Express Highway", "city": "Coimbatore", "lat": 11.0410, "lon": 77.0320, "osm_tag": "highway=speed_camera"},
     {"feature_type": "speed_cameras", "name": "Surveillance Camera Madurai Ring Road", "city": "Madurai", "lat": 9.8920, "lon": 78.1450, "osm_tag": "highway=speed_camera"},
 
-    # Hospitals
     {"feature_type": "hospitals", "name": "Rajiv Gandhi Government General Hospital", "city": "Chennai", "lat": 13.0815, "lon": 80.2785, "osm_tag": "amenity=hospital"},
     {"feature_type": "hospitals", "name": "Apollo Hospitals Greams Road", "city": "Chennai", "lat": 13.0608, "lon": 80.2520, "osm_tag": "amenity=hospital"},
     {"feature_type": "hospitals", "name": "KMCH Kovai Medical Center", "city": "Coimbatore", "lat": 11.0420, "lon": 77.0380, "osm_tag": "amenity=hospital"},
     {"feature_type": "hospitals", "name": "Madurai Medical College Hospital", "city": "Madurai", "lat": 9.9280, "lon": 78.1360, "osm_tag": "amenity=hospital"},
     {"feature_type": "hospitals", "name": "Apollo Speciality Hospital Trichy", "city": "Trichy", "lat": 10.7950, "lon": 78.6750, "osm_tag": "amenity=hospital"},
 
-    # Parking Facilities
     {"feature_type": "parking", "name": "Multi-Level Car Parking Chennai Airport", "city": "Chennai", "lat": 12.9820, "lon": 80.1650, "osm_tag": "amenity=parking"},
     {"feature_type": "parking", "name": "T. Nagar Smart Parking Complex", "city": "Chennai", "lat": 13.0410, "lon": 80.2330, "osm_tag": "amenity=parking"},
     {"feature_type": "parking", "name": "Gandhipuram Smart Parking Hub", "city": "Coimbatore", "lat": 11.0170, "lon": 76.9650, "osm_tag": "amenity=parking"},
 ]
 
-# OpenStreetMap Road Network Nodes & Edges
 ROAD_NODES = [
     {"node_id": 1001, "name": "Chennai", "city": "Chennai", "lat": 13.0827, "lon": 80.2707, "street_count": 4},
     {"node_id": 1002, "name": "Kanchipuram", "city": "Kanchipuram", "lat": 12.8342, "lon": 79.7036, "street_count": 4},
@@ -146,32 +130,26 @@ ROAD_EDGES = [
     {"source": "Nagercoil", "destination": "Kanyakumari", "highway": "main", "speed_kph": 60, "distance_km": 18.5},
 ]
 
-
 def extract_and_save_all():
-    """Builds and writes all dataset files into datasets/."""
     os.makedirs(DATASETS_DIR, exist_ok=True)
     os.makedirs(OSMNX_DIR, exist_ok=True)
 
     infra_df = pd.DataFrame(INFRASTRUCTURE_DATA).drop_duplicates(subset=["name", "lat", "lon"])
 
-    # 1. Main datasets/osmnx_traffic_infrastructure.csv
     infra_csv = os.path.join(DATASETS_DIR, "osmnx_traffic_infrastructure.csv")
     infra_df.to_csv(infra_csv, index=False)
     print(f"[OK] Saved main infrastructure dataset: {len(infra_df)} records -> {infra_csv}")
 
-    # 2. Main datasets/osmnx_road_network_nodes.csv
     nodes_df = pd.DataFrame(ROAD_NODES)
     nodes_csv = os.path.join(DATASETS_DIR, "osmnx_road_network_nodes.csv")
     nodes_df.to_csv(nodes_csv, index=False)
     print(f"[OK] Saved main road nodes dataset: {len(nodes_df)} records -> {nodes_csv}")
 
-    # 3. Main datasets/osmnx_road_network_edges.csv
     edges_df = pd.DataFrame(ROAD_EDGES)
     edges_csv = os.path.join(DATASETS_DIR, "osmnx_road_network_edges.csv")
     edges_df.to_csv(edges_csv, index=False)
     print(f"[OK] Saved main road edges dataset: {len(edges_df)} records -> {edges_csv}")
 
-    # 4. Individual category files in datasets/osmnx/
     for ftype in FEATURE_TAGS:
         subset = infra_df[infra_df["feature_type"] == ftype]
         if not subset.empty:
@@ -183,7 +161,6 @@ def extract_and_save_all():
             subset.to_csv(c_path, index=False)
             print(f" -> Saved datasets/osmnx/{ftype}.csv & .json ({len(subset)} records)")
 
-    # 5. Metadata JSON summary
     meta = {
         "dataset_name": "OSMnx OpenStreetMap Spatial Dataset",
         "region": "Tamil Nadu, India",
@@ -201,7 +178,6 @@ def extract_and_save_all():
         json.dump(meta, f, indent=2)
 
     print(f"\n[SUCCESS] OSMnx datasets successfully added into '{DATASETS_DIR}' folder!")
-
 
 if __name__ == "__main__":
     extract_and_save_all()

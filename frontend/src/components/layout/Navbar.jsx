@@ -27,7 +27,6 @@ export default function Navbar({
       </div>
 
       <div className="flex items-center space-x-3">
-        {/* Weather indicator */}
         <div className="flex items-center space-x-2 text-xs bg-neutral-50 px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700">
           <CloudRain className="w-3.5 h-3.5 text-emerald-600" />
           <span className="font-medium">{trafficSummary.weather?.condition || 'Clear'}</span>
@@ -35,7 +34,6 @@ export default function Navbar({
           <span className="text-neutral-900 font-bold">{trafficSummary.weather?.temperature || 23.5}°C</span>
         </div>
 
-        {/* Refresh button */}
         <button 
           onClick={onRefresh}
           title="Refresh live traffic data"

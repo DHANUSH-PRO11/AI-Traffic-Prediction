@@ -1,9 +1,3 @@
-"""
-Data generation & ingestion script.
-Simulates a large-scale real-world road network inspired by the METR-LA / PEMS-BAY corridor,
-generating road segments, nodes, geometry, weather, accidents, and realistic time-series traffic observations.
-Uses Python standard libraries for maximum speed and zero binary dependency issues.
-"""
 import os
 import csv
 import json
@@ -11,7 +5,6 @@ import math
 import random
 import datetime
 
-# Define road network nodes with realistic geographic coordinates (Los Angeles / Santa Monica / Century City / Downtown corridor)
 NETWORK_NODES = {
     "NODE_SANTA_MONICA": {"name": "Santa Monica Pier", "lat": 34.0102, "lng": -118.4965},
     "NODE_WESTWOOD": {"name": "Westwood / UCLA", "lat": 34.0635, "lng": -118.4455},
@@ -31,9 +24,7 @@ NETWORK_NODES = {
     "NODE_EAST_LA": {"name": "East LA Interchange", "lat": 34.0325, "lng": -118.1750},
 }
 
-# Road segments definitions connecting nodes
 SEGMENT_DEFINITIONS = [
-    # Interstate 10 Freeway (Highway)
     {"road_id": "I10_SM_CC", "road_name": "I-10 E (Santa Monica to Century City)", "start": "NODE_SANTA_MONICA", "end": "NODE_CENTURY_CITY", "road_type": "highway", "max_speed": 105.0, "lanes": 4},
     {"road_id": "I10_CC_SM", "road_name": "I-10 W (Century City to Santa Monica)", "start": "NODE_CENTURY_CITY", "end": "NODE_SANTA_MONICA", "road_type": "highway", "max_speed": 105.0, "lanes": 4},
     {"road_id": "I10_CC_MW", "road_name": "I-10 E (Century City to Mid-Wilshire)", "start": "NODE_CENTURY_CITY", "end": "NODE_MID_WILSHIRE", "road_type": "highway", "max_speed": 105.0, "lanes": 4},
@@ -41,13 +32,11 @@ SEGMENT_DEFINITIONS = [
     {"road_id": "I10_MW_DTLA", "road_name": "I-10 E (Mid-Wilshire to Downtown LA)", "start": "NODE_MID_WILSHIRE", "end": "NODE_DOWNTOWN_LA", "road_type": "highway", "max_speed": 105.0, "lanes": 4},
     {"road_id": "I10_DTLA_MW", "road_name": "I-10 W (Downtown LA to Mid-Wilshire)", "start": "NODE_DOWNTOWN_LA", "end": "NODE_MID_WILSHIRE", "road_type": "highway", "max_speed": 105.0, "lanes": 4},
     
-    # I-405 Freeway (Highway)
     {"road_id": "I405_LAX_CC", "road_name": "I-405 N (LAX to Culver City)", "start": "NODE_LAX_AIRPORT", "end": "NODE_CULVER_CITY", "road_type": "highway", "max_speed": 105.0, "lanes": 5},
     {"road_id": "I405_CC_LAX", "road_name": "I-405 S (Culver City to LAX)", "start": "NODE_CULVER_CITY", "end": "NODE_LAX_AIRPORT", "road_type": "highway", "max_speed": 105.0, "lanes": 5},
     {"road_id": "I405_CC_WW", "road_name": "I-405 N (Culver City to Westwood)", "start": "NODE_CULVER_CITY", "end": "NODE_WESTWOOD", "road_type": "highway", "max_speed": 105.0, "lanes": 5},
     {"road_id": "I405_WW_CC", "road_name": "I-405 S (Westwood to Culver City)", "start": "NODE_WESTWOOD", "end": "NODE_CULVER_CITY", "road_type": "highway", "max_speed": 105.0, "lanes": 5},
     
-    # Santa Monica Blvd (Arterial)
     {"road_id": "SMB_SM_WW", "road_name": "Santa Monica Blvd (SM to Westwood)", "start": "NODE_SANTA_MONICA", "end": "NODE_WESTWOOD", "road_type": "arterial", "max_speed": 65.0, "lanes": 3},
     {"road_id": "SMB_WW_SM", "road_name": "Santa Monica Blvd (Westwood to SM)", "start": "NODE_WESTWOOD", "end": "NODE_SANTA_MONICA", "road_type": "arterial", "max_speed": 65.0, "lanes": 3},
     {"road_id": "SMB_WW_BH", "road_name": "Santa Monica Blvd (Westwood to Beverly Hills)", "start": "NODE_WESTWOOD", "end": "NODE_BEVERLY_HILLS", "road_type": "arterial", "max_speed": 65.0, "lanes": 3},
@@ -55,7 +44,6 @@ SEGMENT_DEFINITIONS = [
     {"road_id": "SMB_BH_HW", "road_name": "Santa Monica Blvd (Beverly Hills to Hollywood)", "start": "NODE_BEVERLY_HILLS", "end": "NODE_HOLLYWOOD", "road_type": "arterial", "max_speed": 65.0, "lanes": 3},
     {"road_id": "SMB_HW_BH", "road_name": "Santa Monica Blvd (Hollywood to Beverly Hills)", "start": "NODE_HOLLYWOOD", "end": "NODE_BEVERLY_HILLS", "road_type": "arterial", "max_speed": 65.0, "lanes": 3},
     
-    # Wilshire Blvd (Arterial)
     {"road_id": "WLS_WW_CC", "road_name": "Wilshire Blvd (Westwood to Century City)", "start": "NODE_WESTWOOD", "end": "NODE_CENTURY_CITY", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
     {"road_id": "WLS_CC_WW", "road_name": "Wilshire Blvd (Century City to Westwood)", "start": "NODE_CENTURY_CITY", "end": "NODE_WESTWOOD", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
     {"road_id": "WLS_CC_BH", "road_name": "Wilshire Blvd (Century City to Beverly Hills)", "start": "NODE_CENTURY_CITY", "end": "NODE_BEVERLY_HILLS", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
@@ -65,19 +53,16 @@ SEGMENT_DEFINITIONS = [
     {"road_id": "WLS_MW_DTLA", "road_name": "Wilshire Blvd (Mid-Wilshire to Downtown LA)", "start": "NODE_MID_WILSHIRE", "end": "NODE_DOWNTOWN_LA", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
     {"road_id": "WLS_DTLA_MW", "road_name": "Wilshire Blvd (Downtown LA to Mid-Wilshire)", "start": "NODE_DOWNTOWN_LA", "end": "NODE_MID_WILSHIRE", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
     
-    # Sunset Blvd (Arterial / Secondary)
     {"road_id": "SST_HW_SL", "road_name": "Sunset Blvd (Hollywood to Silver Lake)", "start": "NODE_HOLLYWOOD", "end": "NODE_SILVER_LAKE", "road_type": "arterial", "max_speed": 55.0, "lanes": 2},
     {"road_id": "SST_SL_HW", "road_name": "Sunset Blvd (Silver Lake to Hollywood)", "start": "NODE_SILVER_LAKE", "end": "NODE_HOLLYWOOD", "road_type": "arterial", "max_speed": 55.0, "lanes": 2},
     {"road_id": "SST_SL_DTLA", "road_name": "Sunset Blvd (Silver Lake to Downtown LA)", "start": "NODE_SILVER_LAKE", "end": "NODE_DOWNTOWN_LA", "road_type": "secondary", "max_speed": 50.0, "lanes": 2},
     {"road_id": "SST_DTLA_SL", "road_name": "Sunset Blvd (Downtown LA to Silver Lake)", "start": "NODE_DOWNTOWN_LA", "end": "NODE_SILVER_LAKE", "road_type": "secondary", "max_speed": 50.0, "lanes": 2},
 
-    # US-101 / I-110 Corridor (Highway)
     {"road_id": "US101_HW_DTLA", "road_name": "US-101 S (Hollywood to Downtown LA)", "start": "NODE_HOLLYWOOD", "end": "NODE_DOWNTOWN_LA", "road_type": "highway", "max_speed": 100.0, "lanes": 4},
     {"road_id": "US101_DTLA_HW", "road_name": "US-101 N (Downtown LA to Hollywood)", "start": "NODE_DOWNTOWN_LA", "end": "NODE_HOLLYWOOD", "road_type": "highway", "max_speed": 100.0, "lanes": 4},
     {"road_id": "I110_DTLA_USC", "road_name": "I-110 S (Downtown LA to USC)", "start": "NODE_DOWNTOWN_LA", "end": "NODE_USC_CAMPUS", "road_type": "highway", "max_speed": 100.0, "lanes": 4},
     {"road_id": "I110_USC_DTLA", "road_name": "I-110 N (USC to Downtown LA)", "start": "NODE_USC_CAMPUS", "end": "NODE_DOWNTOWN_LA", "road_type": "highway", "max_speed": 100.0, "lanes": 4},
     
-    # South Arterials connecting Airport / Inglewood / USC
     {"road_id": "EXP_CC_USC", "road_name": "Exposition Blvd (Culver City to USC)", "start": "NODE_CULVER_CITY", "end": "NODE_USC_CAMPUS", "road_type": "arterial", "max_speed": 60.0, "lanes": 2},
     {"road_id": "EXP_USC_CC", "road_name": "Exposition Blvd (USC to Culver City)", "start": "NODE_USC_CAMPUS", "end": "NODE_CULVER_CITY", "road_type": "arterial", "max_speed": 60.0, "lanes": 2},
     {"road_id": "CNV_LAX_ING", "road_name": "Century Blvd (LAX to Inglewood)", "start": "NODE_LAX_AIRPORT", "end": "NODE_INGLEWOOD", "road_type": "arterial", "max_speed": 60.0, "lanes": 3},
@@ -85,7 +70,6 @@ SEGMENT_DEFINITIONS = [
     {"road_id": "FIG_ING_USC", "road_name": "Figueroa St (Inglewood to USC)", "start": "NODE_INGLEWOOD", "end": "NODE_USC_CAMPUS", "road_type": "secondary", "max_speed": 50.0, "lanes": 2},
     {"road_id": "FIG_USC_ING", "road_name": "Figueroa St (USC to Inglewood)", "start": "NODE_USC_CAMPUS", "end": "NODE_INGLEWOOD", "road_type": "secondary", "max_speed": 50.0, "lanes": 2},
 
-    # North-East Connectors (Pasadena / Glendale / East LA)
     {"road_id": "SR2_GLN_SL", "road_name": "Glendale Fwy (Glendale to Silver Lake)", "start": "NODE_GLENDALE", "end": "NODE_SILVER_LAKE", "road_type": "highway", "max_speed": 95.0, "lanes": 3},
     {"road_id": "SR2_SL_GLN", "road_name": "Glendale Fwy (Silver Lake to Glendale)", "start": "NODE_SILVER_LAKE", "end": "NODE_GLENDALE", "road_type": "highway", "max_speed": 95.0, "lanes": 3},
     {"road_id": "SR110_PAS_DTLA", "road_name": "Arroyo Seco Pkwy (Pasadena to Downtown LA)", "start": "NODE_PASADENA", "end": "NODE_DOWNTOWN_LA", "road_type": "highway", "max_speed": 90.0, "lanes": 3},
@@ -99,7 +83,6 @@ SEGMENT_DEFINITIONS = [
 ]
 
 def calculate_haversine(lat1, lon1, lat2, lon2):
-    """Calculates geodesic distance between two points in km."""
     R = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
@@ -108,13 +91,11 @@ def calculate_haversine(lat1, lon1, lat2, lon2):
     return float(R * c)
 
 def create_intermediate_geometry(start_coord, end_coord, num_points=5):
-    """Creates a smooth polyline between two coordinates [[lng, lat], ...]."""
     coords = []
     for i in range(num_points):
         frac = i / float(num_points - 1)
         lat = start_coord["lat"] + (end_coord["lat"] - start_coord["lat"]) * frac
         lng = start_coord["lng"] + (end_coord["lng"] - start_coord["lng"]) * frac
-        # Add slight natural road curvature
         if 0 < i < num_points - 1:
             lat += math.sin(frac * math.pi) * 0.002
             lng += math.cos(frac * math.pi) * 0.002
@@ -147,7 +128,6 @@ def generate_time_series_observations(segments, days=14):
     records = []
     weather_pool = ["Clear", "Clear", "Clear", "Overcast", "Rain", "Fog"]
 
-    # Pre-calculate hour historical baselines
     for d in range(days * 24):
         current_time = start_date + datetime.timedelta(hours=d)
         hour = current_time.hour
@@ -235,13 +215,10 @@ def main():
     print("Generating 14-day time-series traffic observations...")
     records = generate_time_series_observations(segments, days=14)
 
-    # Compute rolling/lag stats
-    # Group by road_id
     road_groups = {}
     for r in records:
         road_groups.setdefault(r["road_id"], []).append(r)
 
-    # Sort each group by timestamp and compute lag and historical mean
     enhanced_records = []
     for road_id, group in road_groups.items():
         group.sort(key=lambda x: x["timestamp"])

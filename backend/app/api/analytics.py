@@ -20,7 +20,6 @@ def get_traffic_analytics():
         for lvl, count in breakdown.items()
     ]
 
-    # Hourly curve
     now_hour = datetime.datetime.now().hour
     hourly_trends = []
     for h in range(24):
@@ -38,7 +37,6 @@ def get_traffic_analytics():
             )
         )
 
-    # Sort segments to find busiest and fastest
     all_segs = list(traffic_service.segments_dict.values())
     busiest = []
     for s in all_segs[:5]:

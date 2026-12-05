@@ -26,7 +26,6 @@ class TrafficService:
         self.update_all_predictions()
 
     def load_network_graph(self):
-        # 1. Prefer real Tamil Nadu dataset from sat_engine
         sat_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../sat_engine"))
         sat_nodes_file = os.path.join(sat_dir, "datasets", "osmnx_road_network_nodes.csv")
         sat_edges_file = os.path.join(sat_dir, "datasets", "osmnx_road_network_edges.csv")
@@ -93,7 +92,6 @@ class TrafficService:
                     base_lanes=seg_obj["base_lanes"]
                 )
 
-                # Add reverse corridor for two-way highway connectivity
                 road_id_rev = f"{road_id}_REV"
                 seg_obj_rev = {
                     "road_id": road_id_rev,
@@ -160,9 +158,6 @@ class TrafficService:
             print("[TrafficService] Network topology files not found in raw data directory.")
 
     def update_all_predictions(self, departure_time: Optional[datetime.datetime] = None):
-        """
-        Runs ML prediction across all road segments in the network and updates graph edge weights.
-        """
         dep_time = departure_time or datetime.datetime.now(datetime.timezone.utc)
         for road_id, seg in self.segments_dict.items():
             incident = self.active_incidents.get(road_id)
@@ -199,16 +194,11 @@ class TrafficService:
         algorithm: str = "A*",
         departure_time: Optional[datetime.datetime] = None
     ) -> Dict[str, Any]:
-        """
-        Calculates optimal primary and alternative routes.
-        """
-        # Resolve clean city names
         src_info = self.nodes_dict.get(source_node, {})
         dst_info = self.nodes_dict.get(dest_node, {})
         src_name = src_info.get("name", source_node)
         dst_name = dst_info.get("name", dest_node)
 
-        # Try sat_engine routing with high-res real road OSRM geometry
         try:
             from app.sat_engine.dijkstra import find_best_route
             sat_res = find_best_route(src_name, dst_name, vehicle_type="car")
@@ -216,11 +206,9 @@ class TrafficService:
                 routes_list = sat_res["routes"]
                 primary_raw = routes_list[0]
                 
-                # Convert coordinates [lat, lon] -> GeoJSON [lon, lat]
                 raw_coords = primary_raw.get("coordinates", [])
                 geojson_geom = [[round(pt[1], 5), round(pt[0], 5)] for pt in raw_coords]
                 
-                # Build detailed segments along the path
                 via_summary = primary_raw.get("via_summary", "Highway Corridor")
                 seg_detail = {
                     "road_id": f"SEG_{src_name}_{dst_name}",
@@ -255,7 +243,6 @@ class TrafficService:
                     ]
                 }
 
-                # Alternative routes
                 alt_results = []
                 for alt_raw in routes_list[1:3]:
                     alt_coords = alt_raw.get("coordinates", [])
@@ -305,9 +292,6 @@ class TrafficService:
         severity: str = "HIGH",
         description: str = "Multi-vehicle collision reported"
     ) -> Dict[str, Any]:
-        """
-        Adds or updates an accident on a specific road segment.
-        """
         seg = self.segments_dict.get(road_id)
         if not seg:
             return {"success": False, "message": f"Road {road_id} not found."}
@@ -340,9 +324,6 @@ class TrafficService:
         self.update_all_predictions()
 
     def get_network_overview(self) -> Dict[str, Any]:
-        """
-        Returns full graph nodes, edges with live traffic colors, and active incidents for the map.
-        """
         edges_out = []
         speed_sum = 0.0
         traffic_counts = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "SEVERE": 0}

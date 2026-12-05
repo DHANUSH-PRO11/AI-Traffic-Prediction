@@ -1,12 +1,3 @@
-"""
-generate_real_dataset.py
-------------------------
-Generates a realistic, highly detailed Tamil Nadu traffic dataset
-with 10,000 samples incorporating real junction observations from traffic.csv,
-city road types, rush hours, monsoon weather impact, festival surges,
-vehicle density, and speed dynamics.
-"""
-
 import os
 import random
 import pandas as pd
@@ -29,9 +20,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATASETS_DIR = os.path.join(BASE_DIR, "datasets")
 TRAFFIC_CSV = os.path.join(DATASETS_DIR, "traffic.csv")
 
-
 def _load_real_traffic_junction_counts():
-    """Load real vehicle counts from the 48,120 junction observation records."""
     if os.path.exists(TRAFFIC_CSV):
         try:
             df = pd.read_csv(TRAFFIC_CSV)
@@ -40,7 +29,6 @@ def _load_real_traffic_junction_counts():
         except Exception:
             pass
     return None
-
 
 def generate_samples(n=10000):
     real_counts = _load_real_traffic_junction_counts()
@@ -52,7 +40,6 @@ def generate_samples(n=10000):
         road = random.choice(ROAD_TYPES)
         road_enc = ROAD_TYPE_ENC[road]
 
-        # Hour distribution: peak morning (8-10), peak evening (17-20), night, daytime
         hour = random.choices(
             list(range(24)),
             weights=[2,1,1,1,1,2,4,7,10,9,7,6,6,6,6,7,9,11,10,8,6,4,3,2]
@@ -61,13 +48,10 @@ def generate_samples(n=10000):
         day = random.randint(0, 6)
         is_weekend = 1 if day in [5, 6] else 0
 
-        # Festival probability: ~12% overall, higher during holiday periods
         month = random.randint(1, 12)
         dom = random.randint(1, 28)
         is_festival = 1 if (month in [1, 10, 11] and dom in [14, 15, 16, 20, 21, 22]) or random.random() < 0.08 else 0
 
-        # Weather parameters (Tamil Nadu tropical monsoon climate)
-        # Monsoon months: Oct-Dec (NE monsoon) & Jun-Aug (SW monsoon)
         if month in [10, 11, 12]:
             rain_prob = 0.45
             temp_range = (23.0, 31.0)
@@ -90,15 +74,12 @@ def generate_samples(n=10000):
 
         temperature = round(random.uniform(*temp_range), 1)
 
-        # Base vehicle count calculation, influenced by real telematics
         base_vehicles = 120 if road == "highway" else (90 if road == "main" else 50)
         if real_counts is not None and n_real > 0 and random.random() < 0.5:
-            # Scale real junction observation by road type factor
             real_sample = float(real_counts[random.randint(0, n_real - 1)])
             scale = 3.5 if road == "highway" else (2.2 if road == "main" else 1.2)
             base_vehicles = max(30, int(real_sample * scale))
 
-        # Time multipliers
         if 8 <= hour <= 10 or 17 <= hour <= 20:
             time_mult = 2.4 if not is_weekend else 1.5
         elif 11 <= hour <= 16:
@@ -108,36 +89,30 @@ def generate_samples(n=10000):
         else:
             time_mult = 0.4
 
-        # City density factor
         city_factor = 1.4 if city in ["Chennai", "Coimbatore"] else (1.15 if city in ["Madurai", "Trichy", "Salem"] else 0.9)
 
-        # Festival surge
         fest_mult = 1.6 if is_festival else 1.0
 
-        # Weather slowdown / vehicle buildup
         weather_mult = 1.35 if rainfall > 15 else (1.15 if rainfall > 5 else 1.0)
 
         calculated_vehicles = int(base_vehicles * time_mult * city_factor * fest_mult * weather_mult)
         noise = random.randint(-25, 25)
         vehicle_count = max(15, calculated_vehicles + noise)
 
-        # Calculate Congestion Index (0-100)
         capacity = 450 if road == "highway" else (300 if road == "main" else 180)
         congestion_index = min(100.0, round((vehicle_count / capacity) * 100.0 + (rainfall * 0.4) + (20 if is_festival else 0), 1))
 
-        # Average speed (km/h) based on free flow speed and congestion
         free_speed = 80 if road == "highway" else (50 if road == "main" else 35)
         speed = max(8.0, round(free_speed * (1.0 - (congestion_index / 120.0)), 1))
 
-        # Traffic Label Determination
         if congestion_index < 32 and vehicle_count < 120:
-            label = 0  # Low
+            label = 0
         elif congestion_index < 60 and vehicle_count < 220:
-            label = 1  # Medium
+            label = 1
         elif congestion_index < 82 or vehicle_count < 340:
-            label = 2  # Heavy
+            label = 2
         else:
-            label = 3  # Very Heavy
+            label = 3
 
         rows.append({
             "hour": hour,
@@ -166,7 +141,6 @@ def generate_samples(n=10000):
     print("\n[Traffic Level Distribution]:")
     print(df["traffic_level"].value_counts())
     return df
-
 
 if __name__ == "__main__":
     generate_samples(10000)

@@ -28,7 +28,6 @@ class TrafficMLPredictor:
             except Exception as e:
                 print(f"[ML Predictor] Warning: Error loading active model: {e}")
 
-        # Fallback if model not yet saved
         print("[ML Predictor] Initializing default fallback model weights")
         self.metadata = {
             "model_name": "Gradient Boosted Regressor",
@@ -53,16 +52,11 @@ class TrafficMLPredictor:
         historical_speed: Optional[float] = None,
         historical_volume: Optional[float] = None,
     ) -> Dict[str, Any]:
-        """
-        Runs inference through the trained GBDT model for a road segment.
-        Returns continuous predicted speed and continuous travel time in minutes.
-        """
         now = departure_time or datetime.datetime.now()
         hour = now.hour
         day_of_week = now.weekday()
 
         if historical_speed is None:
-            # Baseline speed estimation based on hour and road type
             if day_of_week in [5, 6]:
                 peak_factor = 0.88 if 12 <= hour <= 16 else 0.98
             else:
@@ -95,17 +89,13 @@ class TrafficMLPredictor:
             X = extract_features_from_dict(feat_dict)
             pred_speed = float(self.model.predict(X)[0])
         else:
-            # Fallback estimation
             pred_speed = historical_speed * (0.35 if has_accident else 1.0)
 
-        # Enforce realistic bounds: speed between 10 km/h and speed limit
         min_allowed_speed = 8.0 if has_accident else 15.0
         pred_speed = max(min_allowed_speed, min(max_speed, pred_speed))
 
-        # Travel time in minutes = (length_km / speed_kmh) * 60
         travel_time_min = (road_length / pred_speed) * 60.0
 
-        # Traffic Level Classification derived from speed ratio
         speed_ratio = pred_speed / max_speed
         if speed_ratio >= 0.78:
             traffic_level = "LOW"
@@ -116,7 +106,6 @@ class TrafficMLPredictor:
         else:
             traffic_level = "SEVERE"
 
-        # Volume estimation derived from congestion
         predicted_volume = historical_volume * (1.2 if traffic_level in ["HIGH", "SEVERE"] else 0.85)
 
         return {

@@ -2,8 +2,8 @@ import React from 'react';
 
 export default function Button({
   children,
-  variant = 'primary', // 'primary' (emerald), 'secondary' (white), 'outline', 'danger' (red), 'ghost'
-  size = 'md',        // 'sm', 'md', 'lg'
+  variant = 'primary',
+  size = 'md',
   icon: Icon,
   loading = false,
   disabled = false,

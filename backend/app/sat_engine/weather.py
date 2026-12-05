@@ -1,9 +1,3 @@
-"""
-weather.py
-----------
-Provides weather conditions from the local real traffic dataset.
-"""
-
 import os
 import sys
 _ENGINE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -14,17 +8,12 @@ import pandas as pd
 try:
     from app.sat_engine.config import DATASETS_DIR
 except ImportError:
-    from config import DATASETS_DIR  # type: ignore
+    from config import DATASETS_DIR
 
 _DATASET_PATH = os.path.join(DATASETS_DIR, "real_traffic_dataset.csv")
 _weather_dataset = None
 
-
 def get_weather(lat: float, lon: float) -> dict:
-    """
-    Return a weather profile for the given location using Open-Meteo live API,
-    or dataset/default fallback.
-    """
     try:
         import requests
         url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code"
@@ -81,9 +70,7 @@ def get_weather(lat: float, lon: float) -> dict:
 
     return _default_weather()
 
-
 def _default_weather() -> dict:
-    """Safe defaults used when the API key is missing or the call fails."""
     return {
         "temperature": 32.0,
         "rainfall":    0.0,

@@ -1,14 +1,3 @@
-"""
-osmnx_manager.py
-----------------
-Core manager for OpenStreetMap (OSMnx) datasets in Smart Traffic Finder.
-Handles:
-- Downloading and caching real spatial road network graphs (drive, bike, walk, all).
-- Fetching & extracting spatial traffic infrastructure features (Traffic Signals, Speed Cameras, Toll Booths, Gas Stations, Bus Stops, Hospitals, Parking).
-- Exporting datasets into CSV, JSON, and GraphML formats.
-- Aggregating network statistics and infrastructure metrics.
-"""
-
 import os
 import sys
 _ENGINE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +11,7 @@ import networkx as nx
 try:
     from app.sat_engine.config import OSMNX_DATASETS_DIR, OSMNX_REGION, MODELS_DIR
 except ImportError:
-    from config import OSMNX_DATASETS_DIR, OSMNX_REGION, MODELS_DIR  # type: ignore
+    from config import OSMNX_DATASETS_DIR, OSMNX_REGION, MODELS_DIR
 try:
     import osmnx as ox
     if ox is not None:
@@ -31,7 +20,6 @@ try:
 except Exception:
     ox = None
 
-# OSM Tags dictionary for feature extraction
 FEATURE_TAGS = {
     "traffic_signals": {"highway": "traffic_signals"},
     "fuel_stations":   {"amenity": "fuel"},
@@ -42,7 +30,6 @@ FEATURE_TAGS = {
     "parking":         {"amenity": "parking"},
 }
 
-# Pre-packaged dataset fallbacks for Tamil Nadu cities to guarantee offline functionality
 FALLBACK_FEATURES = {
     "traffic_signals": [
         {"name": "Anna Salai Junction Signal", "city": "Chennai", "lat": 13.0604, "lon": 80.2496, "highway": "traffic_signals"},
@@ -100,23 +87,15 @@ FALLBACK_FEATURES = {
     ]
 }
 
-
 def ensure_datasets_dir():
-    """Ensure OSMnx datasets directory exists."""
     os.makedirs(OSMNX_DATASETS_DIR, exist_ok=True)
 
-
 def get_osmnx_features(place: str = OSMNX_REGION, feature_type: str = "traffic_signals", fetch_live: bool = False) -> list[dict]:
-    """
-    Fetch spatial features from OpenStreetMap using OSMnx or local cached dataset.
-    Supported types: traffic_signals, fuel_stations, toll_booths, speed_cameras, bus_stops, hospitals, parking
-    """
     ensure_datasets_dir()
     feature_type = feature_type.lower().strip()
     json_path = os.path.join(OSMNX_DATASETS_DIR, f"{feature_type}.json")
     csv_path  = os.path.join(OSMNX_DATASETS_DIR, f"{feature_type}.csv")
 
-    # 1. Return cached JSON/CSV dataset if exists
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
@@ -134,7 +113,6 @@ def get_osmnx_features(place: str = OSMNX_REGION, feature_type: str = "traffic_s
         except Exception:
             pass
 
-    # Check root datasets/osmnx_traffic_infrastructure.csv
     root_infra_csv = os.path.join(os.path.dirname(OSMNX_DATASETS_DIR), "osmnx_traffic_infrastructure.csv")
     if os.path.exists(root_infra_csv):
         try:
@@ -145,7 +123,6 @@ def get_osmnx_features(place: str = OSMNX_REGION, feature_type: str = "traffic_s
         except Exception:
             pass
 
-    # 2. Try fetching from live OpenStreetMap Overpass via OSMnx if requested
     if fetch_live and ox is not None and hasattr(ox, "features_from_place"):
         tags: Any = FEATURE_TAGS.get(feature_type, {"highway": "traffic_signals"})
         try:
@@ -178,14 +155,11 @@ def get_osmnx_features(place: str = OSMNX_REGION, feature_type: str = "traffic_s
         except Exception as exc:
             print(f"[OSMnx] Live OSM fetch for '{feature_type}' failed/timed out: {exc}. Using fallback dataset.")
 
-    # 3. Fallback to high quality pre-packaged dataset
     fallback = FALLBACK_FEATURES.get(feature_type, FALLBACK_FEATURES["traffic_signals"])
     save_feature_dataset(feature_type, fallback)
     return fallback
 
-
 def save_feature_dataset(feature_type: str, items: list[dict]):
-    """Save dataset into JSON and CSV files inside datasets/osmnx/."""
     ensure_datasets_dir()
     json_path = os.path.join(OSMNX_DATASETS_DIR, f"{feature_type}.json")
     csv_path  = os.path.join(OSMNX_DATASETS_DIR, f"{feature_type}.csv")
@@ -200,12 +174,7 @@ def save_feature_dataset(feature_type: str, items: list[dict]):
     except Exception as exc:
         print(f"[OSMnx] Error saving feature dataset '{feature_type}': {exc}")
 
-
 def get_osmnx_graph(place: str = "Chennai, Tamil Nadu, India", network_type: str = "drive") -> nx.MultiDiGraph:
-    """
-    Download or load cached OSMnx MultiDiGraph spatial street network.
-    Network types: drive, walk, bike, all
-    """
     ensure_datasets_dir()
     safe_place = place.lower().replace(" ", "_").replace(",", "").replace("/", "_")
     filename = f"osmnx_{safe_place}_{network_type}.graphml"
@@ -234,14 +203,10 @@ def get_osmnx_graph(place: str = "Chennai, Tamil Nadu, India", network_type: str
     try:
         from app.sat_engine.graph_loader import get_graph
     except ImportError:
-        from graph_loader import get_graph  # type: ignore
+        from graph_loader import get_graph
     return get_graph()
 
-
 def get_osmnx_datasets_summary() -> dict:
-    """
-    Returns summary metrics of all available OSMnx datasets, files, and OSM statistics.
-    """
     ensure_datasets_dir()
     summary = {
         "status": "active",
@@ -268,12 +233,11 @@ def get_osmnx_datasets_summary() -> dict:
 
     summary["total_infrastructure_elements"] = total_count
 
-    # Prefer live graph counts (directed MultiDiGraph); fall back to CSV row counts
     nodes_cnt, edges_cnt = 30, 66
     try:
         from app.sat_engine.graph_loader import get_graph
     except ImportError:
-        from graph_loader import get_graph  # type: ignore
+        from graph_loader import get_graph
     try:
         G = get_graph()
         nodes_cnt = len(G.nodes)
